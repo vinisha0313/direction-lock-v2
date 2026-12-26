@@ -23,16 +23,23 @@ const level = [
   { column: 14, row: 10 },
   { column: 15, row: 10 }
 ];
-const movementKeys = {
-  arrowup: { column: 0, row: -1 },
-  arrowdown: { column: 0, row: 1 },
-  arrowleft: { column: -1, row: 0 },
-  arrowright: { column: 1, row: 0 },
-  w: { column: 0, row: -1 },
-  s: { column: 0, row: 1 },
-  a: { column: -1, row: 0 },
-  d: { column: 1, row: 0 }
+const movementDirections = {
+  up: { column: 0, row: -1 },
+  down: { column: 0, row: 1 },
+  left: { column: -1, row: 0 },
+  right: { column: 1, row: 0 }
 };
+const movementKeys = {
+  arrowup: "up",
+  arrowdown: "down",
+  arrowleft: "left",
+  arrowright: "right",
+  w: "up",
+  s: "down",
+  a: "left",
+  d: "right"
+};
+let lockedDirection = null;
 let gameLoopStarted = false;
 
 function drawArena() {
@@ -115,8 +122,8 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  const movement = movementKeys[event.key.toLowerCase()];
-  if (!movement) {
+  const direction = movementKeys[event.key.toLowerCase()];
+  if (!direction) {
     return;
   }
 
@@ -128,6 +135,11 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (direction === lockedDirection) {
+    return;
+  }
+
+  const movement = movementDirections[direction];
   const nextColumn = playerCell.column + movement.column;
   const nextRow = playerCell.row + movement.row;
   const columnCount = canvas.width / CELL_SIZE;
@@ -143,4 +155,5 @@ window.addEventListener("keydown", (event) => {
 
   playerCell.column = nextColumn;
   playerCell.row = nextRow;
+  lockedDirection = direction;
 });
