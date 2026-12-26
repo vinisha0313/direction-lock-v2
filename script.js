@@ -6,6 +6,16 @@ const context = canvas.getContext("2d");
 const CELL_SIZE = 40;
 const PLAYER_SIZE = 24;
 const playerCell = { column: 9, row: 7 };
+const movementKeys = {
+  arrowup: { column: 0, row: -1 },
+  arrowdown: { column: 0, row: 1 },
+  arrowleft: { column: -1, row: 0 },
+  arrowright: { column: 1, row: 0 },
+  w: { column: 0, row: -1 },
+  s: { column: 0, row: 1 },
+  a: { column: -1, row: 0 },
+  d: { column: 1, row: 0 }
+};
 let gameLoopStarted = false;
 
 function drawArena() {
@@ -51,4 +61,35 @@ startButton.addEventListener("click", () => {
     gameLoopStarted = true;
     window.requestAnimationFrame(gameLoop);
   }
+});
+
+window.addEventListener("keydown", (event) => {
+  if (!gameLoopStarted) {
+    return;
+  }
+
+  const movement = movementKeys[event.key.toLowerCase()];
+  if (!movement) {
+    return;
+  }
+
+  if (event.key.startsWith("Arrow")) {
+    event.preventDefault();
+  }
+
+  if (event.repeat) {
+    return;
+  }
+
+  const nextColumn = playerCell.column + movement.column;
+  const nextRow = playerCell.row + movement.row;
+  const columnCount = canvas.width / CELL_SIZE;
+  const rowCount = canvas.height / CELL_SIZE;
+
+  if (nextColumn < 0 || nextColumn >= columnCount || nextRow < 0 || nextRow >= rowCount) {
+    return;
+  }
+
+  playerCell.column = nextColumn;
+  playerCell.row = nextRow;
 });
