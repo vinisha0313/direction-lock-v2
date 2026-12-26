@@ -359,7 +359,7 @@ function showLevelIntro(levelIndex) {
   levelIntroScreen.hidden = false;
 }
 
-function startLevel(levelIndex) {
+function resetLevelState(levelIndex) {
   currentLevelIndex = levelIndex;
   currentLevel = levels[currentLevelIndex];
   resetHazards();
@@ -375,7 +375,7 @@ function startLevel(levelIndex) {
   nextLevelButton.hidden = true;
   playAgainButton.hidden = true;
   finalScoreDetails.hidden = true;
-  touchControls.hidden = false;
+  touchControls.hidden = true;
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing", "is-locking");
   updateDirectionHud(lockedDirection);
@@ -384,6 +384,11 @@ function startLevel(levelIndex) {
     ? "player, goal, and moving hazards"
     : "player and goal";
   canvas.setAttribute("aria-label", `${currentLevel.name} arena with ${arenaContents}`);
+}
+
+function startLevel(levelIndex) {
+  resetLevelState(levelIndex);
+  touchControls.hidden = false;
   resetCountdown();
   levelIntroScreen.hidden = true;
   tutorialScreen.hidden = true;
@@ -550,10 +555,10 @@ function showGameOver(message = "Game Over") {
   playSound("lose");
 }
 
-function resetCountdown() {
+function resetCountdown(startTimer = true) {
   timerSecondsRemaining = currentLevel.timeSeconds;
-  timerStartedAt = performance.now();
-  timerRunning = true;
+  timerStartedAt = startTimer ? performance.now() : null;
+  timerRunning = startTimer;
   countdownDisplay.textContent = `${timerSecondsRemaining}s`;
   updateScore();
 }
@@ -563,7 +568,7 @@ function updateCountdown(timestamp) {
     return;
   }
 
-  const elapsed = timestamp - timerStartedAt;
+  const elapsed = Math.max(0, timestamp - timerStartedAt);
   const secondsRemaining = Math.max(
     0,
     Math.ceil((currentLevel.timeSeconds * 1000 - elapsed) / 1000)
@@ -581,6 +586,11 @@ function updateCountdown(timestamp) {
 }
 
 function gameLoop(timestamp) {
+  if (!gameStarted) {
+    gameLoopRunning = false;
+    return;
+  }
+
   if (!gameCompleted && !gameOver) {
     updateCountdown(timestamp);
     if (!gameOver) {
@@ -607,23 +617,8 @@ function startGameLoop() {
 }
 
 function restartLevel() {
-  resetHazards();
-  movesUsed = 0;
-  playerCell.column = currentLevel.start.column;
-  playerCell.row = currentLevel.start.row;
-  playerMovement = null;
-  lockedDirection = null;
-  gameCompleted = false;
-  gameOver = false;
-  completionOverlay.hidden = true;
-  gameOverOverlay.hidden = true;
-  nextLevelButton.hidden = true;
-  playAgainButton.hidden = true;
-  finalScoreDetails.hidden = true;
+  resetLevelState(currentLevelIndex);
   touchControls.hidden = false;
-  restartButton.hidden = false;
-  directionHud.classList.remove("is-flashing", "is-locking");
-  updateDirectionHud(lockedDirection);
   resetCountdown();
   startGameLoop();
 }
@@ -674,10 +669,9 @@ nextLevelButton.addEventListener("click", () => {
 
 playAgainButton.addEventListener("click", () => {
   gameStarted = false;
-  gameCompleted = true;
-  timerRunning = false;
+  resetLevelState(0);
+  resetCountdown(false);
   gameScreen.hidden = true;
-  completionOverlay.hidden = true;
   showLevelIntro(0);
 });
 
