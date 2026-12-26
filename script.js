@@ -4,6 +4,7 @@ const startButton = document.querySelector("#start-button");
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 const CELL_SIZE = 40;
+const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
 const playerCell = { column: 9, row: 7 };
 const movementKeys = {
@@ -37,6 +38,16 @@ function drawArena() {
   }
 
   context.stroke();
+
+  const borderOffset = BORDER_WIDTH / 2;
+  context.strokeStyle = "#77e0cc";
+  context.lineWidth = BORDER_WIDTH;
+  context.strokeRect(
+    borderOffset,
+    borderOffset,
+    canvas.width - BORDER_WIDTH,
+    canvas.height - BORDER_WIDTH
+  );
 
   const playerOffset = (CELL_SIZE - PLAYER_SIZE) / 2;
   context.fillStyle = "#77e0cc";
