@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Direction Lock</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #090d18;
+  color: #f4f6ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 43%, rgb(31 48 83 / 42%), transparent 53%),
+    linear-gradient(145deg, #0d1323, #080b14 72%);
+}
+
+.arcade {
+  --arcade-gutter: clamp(12px, 3vw, 24px);
+  width: min(100%, 960px);
+  padding: var(--arcade-gutter);
+}
+
+.title-screen {
+  min-height: min(680px, calc(100vh - 48px));
+  min-height: min(680px, calc(100dvh - var(--arcade-gutter) - var(--arcade-gutter)));
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(137 159 207 / 17%);
+  border-radius: 18px;
+  background:
+    linear-gradient(rgb(255 255 255 / 1.5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 1.5%) 1px, transparent 1px),
+    rgb(11 16 29 / 78%);
+  background-size: 40px 40px;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 38%), inset 0 1px rgb(255 255 255 / 3%);
+  text-align: center;
+}
+
+.title-screen[hidden] {
+  display: none;
+}
+
+.title-card {
+  padding: 36px 24px;
+}
+
+.eyebrow {
+  margin: 0 0 18px;
+  color: #7e91bb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(42px, 8vw, 76px);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+}
+
+h1 span {
+  color: #77e0cc;
+}
+
+.description {
+  margin: 22px 0 34px;
+  color: #aab4ca;
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.6;
+}
+
+#title-screen .description {
+  margin-bottom: 0;
+}
+
+.how-to-play {
+  max-width: 440px;
+  margin: 18px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(137 159 207 / 17%);
+  text-align: left;
+}
+
+.how-to-play h2 {
+  margin: 0 0 6px;
+  color: #77e0cc;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.how-to-play p {
+  margin: 0;
+  color: #aab4ca;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.how-to-play + .start-button {
+  margin-top: 18px;
+}
+
+.level-details {
+  display: grid;
+  gap: 8px;
+  max-width: 300px;
+  margin: 26px auto 34px;
+}
+
+.level-details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid rgb(137 159 207 / 17%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 3%);
+  color: #aab4ca;
+  font-size: 14px;
+}
+
+.level-details strong {
+  color: #f4f6ff;
+}
+
+.tutorial-screen h2 {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 48px);
+  letter-spacing: -0.05em;
+}
+
+.tutorial-screen .description {
+  max-width: 460px;
+  min-height: 58px;
+}
+
+.start-button {
+  min-width: 184px;
+  padding: 15px 21px;
+  border: 0;
+  border-radius: 8px;
+  background: #77e0cc;
+  color: #091310;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.start-button > span[aria-hidden="true"] {
+  margin-left: 10px;
+}
+
+.start-button:hover {
+  transform: translateY(-2px);
+  background: #91f1df;
+  box-shadow: 0 8px 28px rgb(119 224 204 / 22%);
+}
+
+.start-button:focus-visible {
+  outline: 3px solid #f4f6ff;
+  outline-offset: 4px;
+}
+
+.game-screen {
+  --hud-reserve: 168px;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: var(--hud-reserve) 12px 12px;
+}
+
+.game-screen[hidden] {
+  display: none;
+}
+
+.completion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: rgb(6 9 16 / 58%);
+}
+
+.completion-overlay[hidden] {
+  display: none;
+}
+
+.completion-card {
+  padding: 28px 38px;
+  border: 1px solid rgb(119 224 204 / 55%);
+  border-radius: 14px;
+  background: #101a2a;
+  box-shadow: 0 0 42px rgb(119 224 204 / 20%), 0 24px 60px rgb(0 0 0 / 42%);
+  text-align: center;
+}
+
+.completion-card p {
+  margin: 0 0 8px;
+  color: #77e0cc;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.completion-card h2 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 42px);
+  letter-spacing: -0.04em;
+}
+
+.completion-next-button {
+  margin-top: 22px;
+}
+
+.final-score-details {
+  margin: 20px auto 0;
+}
+
+.final-score-details[hidden] {
+  display: none;
+}
+
+.game-over-card {
+  border-color: rgb(255 70 85 / 60%);
+  box-shadow: 0 0 42px rgb(255 70 85 / 24%), 0 24px 60px rgb(0 0 0 / 42%);
+}
+
+.game-over-card p {
+  color: #ff6570;
+}
+
+.game-over-card .start-button {
+  margin-top: 22px;
+  background: #ff6570;
+  color: #1a080b;
+}
+
+.game-over-card .start-button:hover {
+  background: #ff818a;
+  box-shadow: 0 8px 28px rgb(255 70 85 / 24%);
+}
+
+.direction-hud {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  display: grid;
+  gap: 5px;
+  min-width: 152px;
+  padding: 10px 14px;
+  border: 1px solid rgb(137 159 207 / 30%);
+  border-radius: 10px;
+  background: rgb(9 13 24 / 94%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+  pointer-events: none;
+}
+
+.restart-button,
+.mute-button {
+  position: fixed;
+  top: 16px;
+  padding: 10px 14px;
+  border: 1px solid rgb(137 159 207 / 35%);
+  border-radius: 8px;
+  background: rgb(9 13 24 / 94%);
+  color: #f4f6ff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.restart-button {
+  right: 16px;
+  z-index: 3;
+}
+
+.mute-button {
+  top: 60px;
+  right: 16px;
+  z-index: 4;
+}
+
+.restart-button:hover,
+.mute-button:hover {
+  border-color: #77e0cc;
+  background: #172638;
+}
+
+.restart-button:focus-visible,
+.mute-button:focus-visible {
+  outline: 3px solid #f4f6ff;
+  outline-offset: 3px;
+}
+
+.direction-hud-label {
+  color: #8b9bb9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.level-label {
+  color: #77e0cc;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: #8b9bb9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.timer-value {
+  color: #f4f6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: #8b9bb9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.score-value {
+  color: #f4f6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.locked-direction-status {
+  display: grid;
+  gap: 5px;
+}
+
+.direction-hud-value {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #f4f6ff;
+  font-size: 14px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.direction-hud-arrow {
+  color: #77e0cc;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.direction-hud.is-flashing {
+  animation: locked-direction-flash 300ms ease-out;
+}
+
+.direction-hud.is-locking .locked-direction-status {
+  animation: direction-lock-feedback 400ms ease-out;
+}
+
+@keyframes locked-direction-flash {
+  35% {
+    border-color: #77e0cc;
+    background: #193530;
+    box-shadow: 0 0 24px rgb(119 224 204 / 48%);
+  }
+}
+
+@keyframes direction-lock-feedback {
+  35% {
+    color: #ffc857;
+    text-shadow: 0 0 12px rgb(255 200 87 / 75%);
+    transform: scale(1.08);
+  }
+}
+
+canvas {
+  grid-column: 1;
+  grid-row: 1;
+  display: block;
+  width: min(calc(100vw - 24px), max(0px, calc((100vh - var(--hud-reserve) - 72px) * 4 / 3)));
+  height: min(max(0px, calc(100vh - var(--hud-reserve) - 72px)), calc((100vw - 24px) * 3 / 4));
+  width: min(calc(100vw - 24px), max(0px, calc((100dvh - var(--hud-reserve) - 72px) * 4 / 3)));
+  height: min(max(0px, calc(100dvh - var(--hud-reserve) - 72px)), calc((100vw - 24px) * 3 / 4));
+  background: #0d1323;
+  box-shadow: inset 0 0 0 1px rgb(137 159 207 / 24%), 0 28px 90px rgb(0 0 0 / 38%);
+}
+
+.touch-controls {
+  display: grid;
+  grid-column: 1;
+  grid-row: 2;
+  grid-template-columns: repeat(4, 48px);
+  grid-template-rows: 48px;
+  gap: 6px;
+  z-index: 4;
+}
+
+.touch-controls[hidden] {
+  display: none;
+}
+
+.touch-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  border: 1px solid rgb(137 159 207 / 48%);
+  border-radius: 12px;
+  background: rgb(9 13 24 / 90%);
+  color: #77e0cc;
+  cursor: pointer;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 750;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-control-arrow {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.touch-control-label {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.touch-control:active {
+  border-color: #77e0cc;
+  background: #193530;
+  transform: scale(0.94);
+}
+
+.touch-control:focus-visible {
+  outline: 3px solid #f4f6ff;
+  outline-offset: 2px;
+}
+
+@media (max-height: 560px) {
+  .arcade {
+    --arcade-gutter: 12px;
+  }
+
+  .title-screen {
+    min-height: min(680px, calc(100vh - 24px));
+    min-height: min(680px, calc(100dvh - 24px));
+  }
+
+  .title-card {
+    padding: 16px;
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 9vh, 52px);
+  }
+
+  .description {
+    margin: 12px 0 18px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  #title-screen .description {
+    margin: 8px 0 0;
+  }
+
+  .how-to-play {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .how-to-play h2 {
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  .how-to-play p {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .how-to-play + .start-button {
+    margin-top: 12px;
+  }
+
+  .level-details {
+    gap: 6px;
+    margin: 14px auto 18px;
+  }
+
+  .level-details p {
+    padding: 8px 12px;
+  }
+
+  .tutorial-screen h2 {
+    font-size: clamp(26px, 8vh, 42px);
+  }
+
+  .tutorial-screen .description {
+    min-height: 0;
+  }
+
+  .start-button {
+    padding: 12px 18px;
+  }
+}
+
+@media (max-height: 400px) {
+  .title-card {
+    padding: 6px 10px;
+  }
+
+  .eyebrow {
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  h1 {
+    font-size: clamp(24px, 8vh, 36px);
+  }
+
+  .tutorial-screen h2 {
+    font-size: clamp(24px, 7vh, 34px);
+  }
+
+  .description {
+    margin: 8px 0 12px;
+  }
+
+  #title-screen .description {
+    margin: 6px 0 0;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .how-to-play {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+
+  .how-to-play h2 {
+    margin-bottom: 2px;
+    font-size: 12px;
+  }
+
+  .how-to-play p {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+
+  .how-to-play + .start-button {
+    margin-top: 4px;
+  }
+
+  .level-details {
+    gap: 4px;
+    margin: 8px auto 10px;
+  }
+
+  .level-details p {
+    padding: 6px 10px;
+  }
+
+  .start-button {
+    min-width: 160px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .game-screen {
+    --hud-reserve: 96px;
+  }
+
+  .direction-hud {
+    grid-template-columns: max-content max-content;
+    grid-template-areas:
+      "level timer"
+      "score highscore"
+      "locked locked";
+    gap: 4px 10px;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+
+  .level-label {
+    grid-area: level;
+  }
+
+  .timer-row {
+    grid-area: timer;
+    gap: 8px;
+  }
+
+  .current-score-row {
+    grid-area: score;
+  }
+
+  .high-score-row {
+    grid-area: highscore;
+  }
+
+  .locked-direction-status {
+    grid-area: locked;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .direction-hud-value {
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .direction-hud-arrow {
+    font-size: 18px;
+  }
+}
+  </style>
+
+</head>
+<body>
+  <main class="arcade">
+    <section class="title-screen" id="title-screen" aria-labelledby="game-title">
+      <div class="title-card">
+        <p class="eyebrow">A minimal arcade challenge</p>
+        <h1 id="game-title">Direction <span>Lock</span></h1>
+        <p class="description">Your movement direction locks after each action.</p>
+        <section class="how-to-play" aria-labelledby="how-to-play-title">
+          <h2 id="how-to-play-title">How to Play</h2>
+          <p>
+            Move one cell with arrows, WASD, or phone controls. A successful move locks that direction; choose
+            another. Blocked moves keep the lock. Reach the glowing goal in time; avoid walls and hazards.
+          </p>
+        </section>
+        <button class="start-button" id="start-button" type="button">
+          Start Game <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="title-screen level-intro-screen" id="level-intro-screen" aria-labelledby="level-intro-title" hidden>
+      <div class="title-card">
+        <p class="eyebrow">Get ready</p>
+        <h1 id="level-intro-title">Level 1</h1>
+        <div class="level-details">
+          <p><span>Difficulty:</span><strong id="level-intro-difficulty">Easy</strong></p>
+          <p><span>Time:</span><strong id="level-intro-time">60s</strong></p>
+        </div>
+        <button class="start-button" id="level-start-button" type="button">
+          Start <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="title-screen tutorial-screen" id="tutorial-screen" aria-labelledby="tutorial-title" hidden>
+      <div class="title-card">
+        <p class="eyebrow" id="tutorial-step-count">Step 1 of 3</p>
+        <h2 id="tutorial-title">How to play</h2>
+        <p class="description" id="tutorial-message" aria-live="polite"></p>
+        <button class="start-button" id="tutorial-next-button" type="button">
+          <span id="tutorial-next-label">Next</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="game-screen" id="game-screen" aria-label="Game" hidden>
+      <div class="direction-hud" id="direction-hud">
+        <span class="level-label" id="level-label">Level 1</span>
+        <span class="timer-row">
+          <span>Time</span>
+          <span class="timer-value" id="countdown-display" role="timer" aria-label="Time remaining">60s</span>
+        </span>
+        <span class="score-row current-score-row">
+          <span>Score</span>
+          <span class="score-value" id="current-score">0</span>
+        </span>
+        <span class="score-row high-score-row">
+          <span>High Score</span>
+          <span class="score-value" id="high-score">0</span>
+        </span>
+        <div class="locked-direction-status" aria-live="polite" aria-atomic="true">
+          <span class="direction-hud-label">Locked direction</span>
+          <span class="direction-hud-value">
+            <span class="direction-hud-arrow" id="locked-direction-arrow" aria-hidden="true">—</span>
+            <span id="locked-direction-word">None</span>
+          </span>
+        </div>
+      </div>
+      <button class="restart-button" id="restart-button" type="button" aria-label="Restart current level">
+        Restart
+      </button>
+      <button class="mute-button" id="mute-button" type="button" aria-pressed="false">
+        Sound On
+      </button>
+      <canvas id="game-canvas" width="800" height="600" aria-label="Level 1 arena with player and goal">
+        Your browser does not support HTML5 Canvas.
+      </canvas>
+      <div class="touch-controls" id="touch-controls" role="group" aria-label="Movement controls" hidden>
+        <button class="touch-control" type="button" data-direction="up" aria-label="Move up">
+          <span class="touch-control-arrow" aria-hidden="true">↑</span>
+          <span class="touch-control-label">Up</span>
+        </button>
+        <button class="touch-control" type="button" data-direction="down" aria-label="Move down">
+          <span class="touch-control-arrow" aria-hidden="true">↓</span>
+          <span class="touch-control-label">Down</span>
+        </button>
+        <button class="touch-control" type="button" data-direction="left" aria-label="Move left">
+          <span class="touch-control-arrow" aria-hidden="true">←</span>
+          <span class="touch-control-label">Left</span>
+        </button>
+        <button class="touch-control" type="button" data-direction="right" aria-label="Move right">
+          <span class="touch-control-arrow" aria-hidden="true">→</span>
+          <span class="touch-control-label">Right</span>
+        </button>
+      </div>
+      <div class="completion-overlay" id="completion-overlay" role="status" aria-live="polite" hidden>
+        <div class="completion-card">
+          <p id="completion-level-label">Level 1</p>
+          <h2 id="completion-title">Level Complete</h2>
+          <div class="level-details final-score-details" id="final-score-details" hidden>
+            <p><span>Final Score:</span><strong id="final-score">0</strong></p>
+            <p><span>High Score:</span><strong id="final-high-score">0</strong></p>
+          </div>
+          <button class="start-button completion-next-button" id="next-level-button" type="button" hidden>
+            Next Level <span aria-hidden="true">→</span>
+          </button>
+          <button class="start-button completion-next-button" id="play-again-button" type="button" hidden>
+            Play Again <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+      <div class="completion-overlay game-over-overlay" id="game-over-overlay" role="status" aria-live="polite" hidden>
+        <div class="completion-card game-over-card">
+          <p id="game-over-level-label">Level 2</p>
+          <h2 id="game-over-message">Game Over</h2>
+          <button class="start-button" id="retry-button" type="button">
+            Retry <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+const titleScreen = document.querySelector("#title-screen");
+const levelIntroScreen = document.querySelector("#level-intro-screen");
+const tutorialScreen = document.querySelector("#tutorial-screen");
+const gameScreen = document.querySelector("#game-screen");
+const startButton = document.querySelector("#start-button");
+const levelStartButton = document.querySelector("#level-start-button");
+const tutorialStepCount = document.querySelector("#tutorial-step-count");
+const tutorialMessage = document.querySelector("#tutorial-message");
+const tutorialNextButton = document.querySelector("#tutorial-next-button");
+const tutorialNextLabel = document.querySelector("#tutorial-next-label");
+const muteButton = document.querySelector("#mute-button");
+const touchControls = document.querySelector("#touch-controls");
+const restartButton = document.querySelector("#restart-button");
+const nextLevelButton = document.querySelector("#next-level-button");
+const levelIntroTitle = document.querySelector("#level-intro-title");
+const levelIntroDifficulty = document.querySelector("#level-intro-difficulty");
+const levelIntroTime = document.querySelector("#level-intro-time");
+const canvas = document.querySelector("#game-canvas");
+const context = canvas.getContext("2d");
+const directionHud = document.querySelector("#direction-hud");
+const lockedDirectionArrow = document.querySelector("#locked-direction-arrow");
+const lockedDirectionWord = document.querySelector("#locked-direction-word");
+const levelLabel = document.querySelector("#level-label");
+const countdownDisplay = document.querySelector("#countdown-display");
+const currentScoreDisplay = document.querySelector("#current-score");
+const highScoreDisplay = document.querySelector("#high-score");
+const completionLevelLabel = document.querySelector("#completion-level-label");
+const completionTitle = document.querySelector("#completion-title");
+const completionOverlay = document.querySelector("#completion-overlay");
+const finalScoreDetails = document.querySelector("#final-score-details");
+const finalScoreDisplay = document.querySelector("#final-score");
+const finalHighScoreDisplay = document.querySelector("#final-high-score");
+const gameOverLevelLabel = document.querySelector("#game-over-level-label");
+const gameOverMessage = document.querySelector("#game-over-message");
+const gameOverOverlay = document.querySelector("#game-over-overlay");
+const retryButton = document.querySelector("#retry-button");
+const playAgainButton = document.querySelector("#play-again-button");
+const CELL_SIZE = 40;
+const BORDER_WIDTH = 4;
+const PLAYER_SIZE = 24;
+const WALL_INSET = 4;
+const HAZARD_STEP_INTERVAL = 900;
+const PLAYER_MOVE_DURATION = 160;
+// The old key could contain scores saved before a game was completed.
+const HIGH_SCORE_STORAGE_KEY = "direction-lock-completed-high-score";
+const AUDIO_CUES = {
+  move: [
+    { frequency: 520, delay: 0, duration: 0.07, waveform: "sine" }
+  ],
+  blocked: [
+    { frequency: 170, delay: 0, duration: 0.12, waveform: "triangle" }
+  ],
+  win: [
+    { frequency: 523, delay: 0, duration: 0.16, waveform: "sine" },
+    { frequency: 659, delay: 0.12, duration: 0.16, waveform: "sine" },
+    { frequency: 784, delay: 0.24, duration: 0.24, waveform: "sine" }
+  ],
+  lose: [
+    { frequency: 392, delay: 0, duration: 0.18, waveform: "triangle" },
+    { frequency: 294, delay: 0.16, duration: 0.18, waveform: "triangle" },
+    { frequency: 196, delay: 0.32, duration: 0.28, waveform: "triangle" }
+  ]
+};
+const levels = [
+  {
+    name: "Level 1",
+    difficulty: "Easy",
+    timeSeconds: 60,
+    start: { column: 2, row: 7 },
+    goal: { column: 8, row: 7 },
+    walls: [
+      { column: 5, row: 7 },
+      { column: 4, row: 5 },
+      { column: 8, row: 9 },
+      { column: 11, row: 4 },
+      { column: 12, row: 4 }
+    ],
+    hazards: []
+  },
+  {
+    name: "Level 2",
+    difficulty: "Medium",
+    timeSeconds: 45,
+    start: { column: 2, row: 7 },
+    goal: { column: 12, row: 10 },
+    walls: [
+      { column: 5, row: 3 },
+      { column: 5, row: 4 },
+      { column: 5, row: 5 },
+      { column: 5, row: 6 },
+      { column: 7, row: 6 },
+      { column: 8, row: 6 },
+      { column: 9, row: 6 },
+      { column: 9, row: 8 },
+      { column: 9, row: 9 },
+      { column: 4, row: 8 },
+      { column: 5, row: 8 },
+      { column: 6, row: 8 }
+    ],
+    hazards: [
+      {
+        path: [
+          { column: 7, row: 2 },
+          { column: 8, row: 2 },
+          { column: 9, row: 2 },
+          { column: 10, row: 2 }
+        ]
+      },
+      {
+        path: [
+          { column: 2, row: 9 },
+          { column: 2, row: 10 },
+          { column: 2, row: 11 },
+          { column: 2, row: 12 }
+        ]
+      },
+      {
+        path: [
+          { column: 10, row: 12 },
+          { column: 11, row: 12 },
+          { column: 12, row: 12 },
+          { column: 13, row: 12 },
+          { column: 14, row: 12 }
+        ]
+      }
+    ]
+  }
+];
+let currentLevelIndex = 0;
+let currentLevel = levels[currentLevelIndex];
+let pendingLevelIndex = currentLevelIndex;
+const playerCell = { ...currentLevel.start };
+const movementDirections = {
+  up: { column: 0, row: -1, arrow: "↑", label: "Up" },
+  down: { column: 0, row: 1, arrow: "↓", label: "Down" },
+  left: { column: -1, row: 0, arrow: "←", label: "Left" },
+  right: { column: 1, row: 0, arrow: "→", label: "Right" }
+};
+const movementKeys = {
+  arrowup: "up",
+  arrowdown: "down",
+  arrowleft: "left",
+  arrowright: "right",
+  w: "up",
+  s: "down",
+  a: "left",
+  d: "right"
+};
+const tutorialSteps = [
+  "Move one cell with an arrow key or WASD.",
+  "After a successful move, that direction locks for your next move.",
+  "Choose a different direction to continue. Blocked moves don't change the lock."
+];
+let lockedDirection = null;
+let gameStarted = false;
+let gameLoopRunning = false;
+let gameCompleted = false;
+let gameOver = false;
+let timerRunning = false;
+let timerStartedAt = null;
+let timerSecondsRemaining = currentLevel.timeSeconds;
+let movesUsed = 0;
+let currentScore = 0;
+let highScore = loadHighScore();
+let currentTutorialStep = 0;
+let activeHazards = [];
+let lastHazardMoveAt = null;
+let playerMovement = null;
+let audioContext = null;
+let masterGain = null;
+let soundMuted = false;
+let audioUnavailableReported = false;
+
+highScoreDisplay.textContent = String(highScore);
+updateMuteButton();
+
+function updateMuteButton() {
+  muteButton.textContent = soundMuted ? "Sound Off" : "Sound On";
+  muteButton.setAttribute("aria-pressed", String(soundMuted));
+}
+
+// Reuse one Web Audio context and route all cues through the mute gain.
+function getAudioContext() {
+  if (audioContext !== null) {
+    return audioContext;
+  }
+
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    if (!audioUnavailableReported) {
+      console.error("Web Audio API is not available in this browser.");
+      audioUnavailableReported = true;
+    }
+    return null;
+  }
+
+  try {
+    audioContext = new AudioContextConstructor();
+  } catch (error) {
+    console.error("Unable to initialize Web Audio playback.", error);
+    return null;
+  }
+  masterGain = audioContext.createGain();
+  masterGain.gain.value = soundMuted ? 0 : 1;
+  masterGain.connect(audioContext.destination);
+  return audioContext;
+}
+
+function resumeAudioContext() {
+  if (soundMuted) {
+    return;
+  }
+
+  const context = getAudioContext();
+  if (context !== null && context.state === "suspended") {
+    context.resume().catch((error) => {
+      console.error("Unable to resume Web Audio playback.", error);
+    });
+  }
+}
+
+// Synthesize a short effect only when audio is enabled and available.
+function playSound(cueName) {
+  if (soundMuted) {
+    return;
+  }
+
+  const context = getAudioContext();
+  if (context === null) {
+    return;
+  }
+  if (context.state === "closed") {
+    console.error("Cannot play sound because the Web Audio context is closed.");
+    return;
+  }
+
+  const scheduleCue = () => {
+    if (soundMuted) {
+      return;
+    }
+
+    const cueStart = context.currentTime;
+    for (const note of AUDIO_CUES[cueName]) {
+      const noteStart = cueStart + note.delay;
+      const oscillator = context.createOscillator();
+      const noteGain = context.createGain();
+      oscillator.type = note.waveform;
+      oscillator.frequency.setValueAtTime(note.frequency, noteStart);
+      noteGain.gain.setValueAtTime(0.0001, noteStart);
+      noteGain.gain.exponentialRampToValueAtTime(0.08, noteStart + 0.01);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, noteStart + note.duration);
+      oscillator.connect(noteGain);
+      noteGain.connect(masterGain);
+      oscillator.start(noteStart);
+      oscillator.stop(noteStart + note.duration);
+    }
+  };
+
+  if (context.state === "suspended") {
+    context.resume().then(scheduleCue).catch((error) => {
+      console.error("Unable to resume Web Audio playback.", error);
+    });
+    return;
+  }
+
+  scheduleCue();
+}
+
+muteButton.addEventListener("click", () => {
+  soundMuted = !soundMuted;
+  updateMuteButton();
+  if (masterGain !== null) {
+    masterGain.gain.setValueAtTime(soundMuted ? 0 : 1, audioContext.currentTime);
+  }
+  if (!soundMuted) {
+    resumeAudioContext();
+  }
+});
+
+function loadHighScore() {
+  const storedHighScore = window.localStorage.getItem(HIGH_SCORE_STORAGE_KEY);
+  if (storedHighScore === null) {
+    return 0;
+  }
+
+  const parsedHighScore = Number(storedHighScore);
+  if (!Number.isSafeInteger(parsedHighScore) || parsedHighScore < 0) {
+    console.error(`Ignoring invalid saved high score: ${storedHighScore}`);
+    return 0;
+  }
+
+  return parsedHighScore;
+}
+
+// Update the live score without treating it as a completed-game record.
+function updateScore() {
+  currentScore = Math.max(0, timerSecondsRemaining * 10 - movesUsed);
+  currentScoreDisplay.textContent = String(currentScore);
+}
+
+function saveHighScoreIfBeaten() {
+  if (currentScore > highScore) {
+    window.localStorage.setItem(HIGH_SCORE_STORAGE_KEY, String(currentScore));
+    highScore = currentScore;
+    highScoreDisplay.textContent = String(highScore);
+  }
+}
+
+function updateDirectionHud(direction) {
+  if (!direction) {
+    lockedDirectionArrow.textContent = "—";
+    lockedDirectionWord.textContent = "None";
+    return;
+  }
+
+  lockedDirectionArrow.textContent = movementDirections[direction].arrow;
+  lockedDirectionWord.textContent = movementDirections[direction].label;
+}
+
+function animateDirectionHud(className) {
+  directionHud.classList.remove("is-flashing", "is-locking");
+  void directionHud.offsetWidth;
+  directionHud.classList.add(className);
+}
+
+function flashDirectionHud() {
+  animateDirectionHud("is-flashing");
+}
+
+// Animate between logical grid cells without changing collision state.
+function getPlayerRenderPosition(timestamp) {
+  if (playerMovement === null) {
+    return { column: playerCell.column, row: playerCell.row };
+  }
+
+  const progress = Math.min(1, (timestamp - playerMovement.startedAt) / PLAYER_MOVE_DURATION);
+  const easedProgress = 1 - Math.pow(1 - progress, 3);
+  const position = {
+    column: playerMovement.from.column
+      + (playerMovement.to.column - playerMovement.from.column) * easedProgress,
+    row: playerMovement.from.row
+      + (playerMovement.to.row - playerMovement.from.row) * easedProgress
+  };
+
+  if (progress === 1) {
+    playerMovement = null;
+  }
+
+  return position;
+}
+
+function showTutorialStep() {
+  tutorialStepCount.textContent = `Step ${currentTutorialStep + 1} of ${tutorialSteps.length}`;
+  tutorialMessage.textContent = tutorialSteps[currentTutorialStep];
+  tutorialNextLabel.textContent = currentTutorialStep === tutorialSteps.length - 1
+    ? "Start Level"
+    : "Next";
+}
+
+function showLevelIntro(levelIndex) {
+  pendingLevelIndex = levelIndex;
+  const pendingLevel = levels[levelIndex];
+  levelIntroTitle.textContent = pendingLevel.name;
+  levelIntroDifficulty.textContent = pendingLevel.difficulty;
+  levelIntroTime.textContent = `${pendingLevel.timeSeconds}s`;
+  levelIntroScreen.hidden = false;
+}
+
+// Restore the selected level's initial state and clear terminal overlays.
+function resetLevelState(levelIndex) {
+  currentLevelIndex = levelIndex;
+  currentLevel = levels[currentLevelIndex];
+  resetHazards();
+  movesUsed = 0;
+  playerCell.column = currentLevel.start.column;
+  playerCell.row = currentLevel.start.row;
+  playerMovement = null;
+  lockedDirection = null;
+  gameCompleted = false;
+  gameOver = false;
+  completionOverlay.hidden = true;
+  gameOverOverlay.hidden = true;
+  nextLevelButton.hidden = true;
+  playAgainButton.hidden = true;
+  finalScoreDetails.hidden = true;
+  touchControls.hidden = true;
+  restartButton.hidden = false;
+  directionHud.classList.remove("is-flashing", "is-locking");
+  updateDirectionHud(lockedDirection);
+  levelLabel.textContent = currentLevel.name;
+  const arenaContents = currentLevel.hazards.length > 0
+    ? "player, goal, and moving hazards"
+    : "player and goal";
+  canvas.setAttribute("aria-label", `${currentLevel.name} arena with ${arenaContents}`);
+}
+
+// Leave the briefing/tutorial and start a fresh timed run.
+function startLevel(levelIndex) {
+  resetLevelState(levelIndex);
+  touchControls.hidden = false;
+  resetCountdown();
+  levelIntroScreen.hidden = true;
+  tutorialScreen.hidden = true;
+  gameScreen.hidden = false;
+  gameStarted = true;
+  startGameLoop();
+}
+
+// Render the level and the player's interpolated position.
+function drawArena(timestamp) {
+  context.fillStyle = "#0d1323";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  context.beginPath();
+  context.strokeStyle = "rgb(119 146 190 / 16%)";
+  context.lineWidth = 1;
+
+  for (let x = 0; x <= canvas.width; x += CELL_SIZE) {
+    context.moveTo(x + 0.5, 0);
+    context.lineTo(x + 0.5, canvas.height);
+  }
+
+  for (let y = 0; y <= canvas.height; y += CELL_SIZE) {
+    context.moveTo(0, y + 0.5);
+    context.lineTo(canvas.width, y + 0.5);
+  }
+
+  context.stroke();
+
+  for (const wall of currentLevel.walls) {
+    const wallX = wall.column * CELL_SIZE;
+    const wallY = wall.row * CELL_SIZE;
+    context.fillStyle = "#273751";
+    context.fillRect(
+      wallX + WALL_INSET,
+      wallY + WALL_INSET,
+      CELL_SIZE - WALL_INSET * 2,
+      CELL_SIZE - WALL_INSET * 2
+    );
+    context.strokeStyle = "#526581";
+    context.lineWidth = 1;
+    context.strokeRect(
+      wallX + WALL_INSET + 0.5,
+      wallY + WALL_INSET + 0.5,
+      CELL_SIZE - WALL_INSET * 2 - 1,
+      CELL_SIZE - WALL_INSET * 2 - 1
+    );
+  }
+
+  const startX = currentLevel.start.column * CELL_SIZE;
+  const startY = currentLevel.start.row * CELL_SIZE;
+  context.fillStyle = "rgb(119 224 204 / 10%)";
+  context.fillRect(startX + 2, startY + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+
+  const goalX = currentLevel.goal.column * CELL_SIZE;
+  const goalY = currentLevel.goal.row * CELL_SIZE;
+  const goalPulse = (Math.sin(timestamp / 220) + 1) / 2;
+  context.save();
+  context.shadowColor = "#ffc857";
+  context.shadowBlur = 14 + goalPulse * 12;
+  context.fillStyle = `rgb(255 200 87 / ${8 + goalPulse * 8}%)`;
+  context.fillRect(goalX + 2, goalY + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+  context.strokeStyle = "#ffc857";
+  context.lineWidth = 1.5 + goalPulse;
+  context.strokeRect(goalX + 7, goalY + 7, CELL_SIZE - 14, CELL_SIZE - 14);
+  context.beginPath();
+  context.arc(goalX + CELL_SIZE / 2, goalY + CELL_SIZE / 2, 3, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+
+  const borderOffset = BORDER_WIDTH / 2;
+  context.strokeStyle = "#77e0cc";
+  context.lineWidth = BORDER_WIDTH;
+  context.strokeRect(
+    borderOffset,
+    borderOffset,
+    canvas.width - BORDER_WIDTH,
+    canvas.height - BORDER_WIDTH
+  );
+
+  for (const hazard of activeHazards) {
+    const cell = hazard.path[hazard.pathIndex];
+    const centerX = cell.column * CELL_SIZE + CELL_SIZE / 2;
+    const centerY = cell.row * CELL_SIZE + CELL_SIZE / 2;
+    context.save();
+    context.shadowColor = "#ff4655";
+    context.shadowBlur = 12;
+    context.fillStyle = "#ff4655";
+    context.beginPath();
+    context.arc(centerX, centerY, 11, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  const playerOffset = (CELL_SIZE - PLAYER_SIZE) / 2;
+  const playerPosition = getPlayerRenderPosition(timestamp);
+  context.fillStyle = "#77e0cc";
+  context.fillRect(
+    playerPosition.column * CELL_SIZE + playerOffset,
+    playerPosition.row * CELL_SIZE + playerOffset,
+    PLAYER_SIZE,
+    PLAYER_SIZE
+  );
+}
+
+// Advance patrols on their fixed paths and check for player collisions.
+function updateHazards(timestamp) {
+  if (activeHazards.length === 0) {
+    return;
+  }
+
+  if (lastHazardMoveAt === null) {
+    lastHazardMoveAt = timestamp;
+    return;
+  }
+
+  if (timestamp - lastHazardMoveAt < HAZARD_STEP_INTERVAL) {
+    return;
+  }
+
+  lastHazardMoveAt = timestamp;
+  for (const hazard of activeHazards) {
+    let nextIndex = hazard.pathIndex + hazard.step;
+    if (nextIndex < 0 || nextIndex >= hazard.path.length) {
+      hazard.step *= -1;
+      nextIndex = hazard.pathIndex + hazard.step;
+    }
+    hazard.pathIndex = nextIndex;
+  }
+
+  if (playerTouchesHazard()) {
+    showGameOver();
+  }
+}
+
+function resetHazards() {
+  activeHazards = currentLevel.hazards.map((hazard) => ({
+    path: hazard.path,
+    pathIndex: 0,
+    step: 1
+  }));
+  lastHazardMoveAt = null;
+}
+
+function playerTouchesHazard() {
+  return activeHazards.some((hazard) => {
+    const cell = hazard.path[hazard.pathIndex];
+    return cell.column === playerCell.column && cell.row === playerCell.row;
+  });
+}
+
+// Stop the countdown and present a single terminal loss state.
+function showGameOver(message = "Game Over") {
+  if (gameOver) {
+    return;
+  }
+
+  gameOver = true;
+  timerRunning = false;
+  completionOverlay.hidden = true;
+  touchControls.hidden = true;
+  nextLevelButton.hidden = true;
+  restartButton.hidden = true;
+  gameOverLevelLabel.textContent = currentLevel.name;
+  gameOverMessage.textContent = message;
+  gameOverOverlay.hidden = false;
+  playSound("lose");
+}
+
+// Reset the level timer, optionally keeping it paused on an intro screen.
+function resetCountdown(startTimer = true) {
+  timerSecondsRemaining = currentLevel.timeSeconds;
+  timerStartedAt = startTimer ? performance.now() : null;
+  timerRunning = startTimer;
+  countdownDisplay.textContent = `${timerSecondsRemaining}s`;
+  updateScore();
+}
+
+// Recompute time remaining and transition to Time Up at zero.
+function updateCountdown(timestamp) {
+  if (!timerRunning) {
+    return;
+  }
+
+  const elapsed = Math.max(0, timestamp - timerStartedAt);
+  const secondsRemaining = Math.max(
+    0,
+    Math.ceil((currentLevel.timeSeconds * 1000 - elapsed) / 1000)
+  );
+
+  if (secondsRemaining !== timerSecondsRemaining) {
+    timerSecondsRemaining = secondsRemaining;
+    countdownDisplay.textContent = `${timerSecondsRemaining}s`;
+    updateScore();
+  }
+
+  if (secondsRemaining === 0) {
+    showGameOver("Time Up");
+  }
+}
+
+// Advance one frame and stop requesting frames once gameplay is inactive.
+function gameLoop(timestamp) {
+  if (!gameStarted) {
+    gameLoopRunning = false;
+    return;
+  }
+
+  if (!gameCompleted && !gameOver) {
+    updateCountdown(timestamp);
+    if (!gameOver) {
+      updateHazards(timestamp);
+    }
+  }
+
+  drawArena(timestamp);
+  if ((gameCompleted || gameOver) && playerMovement === null) {
+    gameLoopRunning = false;
+    return;
+  }
+
+  window.requestAnimationFrame(gameLoop);
+}
+
+// Guard the animation loop against duplicate starts.
+function startGameLoop() {
+  if (gameLoopRunning) {
+    return;
+  }
+
+  gameLoopRunning = true;
+  window.requestAnimationFrame(gameLoop);
+}
+
+// Restore this level and restart its timer without changing the high score.
+function restartLevel() {
+  resetLevelState(currentLevelIndex);
+  touchControls.hidden = false;
+  resetCountdown();
+  startGameLoop();
+}
+
+startButton.addEventListener("click", () => {
+  resumeAudioContext();
+  titleScreen.hidden = true;
+  showLevelIntro(0);
+});
+
+levelStartButton.addEventListener("click", () => {
+  levelIntroScreen.hidden = true;
+  if (pendingLevelIndex === 0) {
+    tutorialScreen.hidden = false;
+    currentTutorialStep = 0;
+    showTutorialStep();
+    return;
+  }
+
+  startLevel(pendingLevelIndex);
+});
+
+tutorialNextButton.addEventListener("click", () => {
+  if (currentTutorialStep < tutorialSteps.length - 1) {
+    currentTutorialStep += 1;
+    showTutorialStep();
+    return;
+  }
+
+  tutorialScreen.hidden = true;
+  startLevel(pendingLevelIndex);
+});
+
+restartButton.addEventListener("click", restartLevel);
+retryButton.addEventListener("click", restartLevel);
+
+for (const button of touchControls.querySelectorAll(".touch-control")) {
+  button.addEventListener("click", () => {
+    attemptMove(button.dataset.direction);
+  });
+}
+
+nextLevelButton.addEventListener("click", () => {
+  gameScreen.hidden = true;
+  completionOverlay.hidden = true;
+  showLevelIntro(1);
+});
+
+playAgainButton.addEventListener("click", () => {
+  gameStarted = false;
+  resetLevelState(0);
+  resetCountdown(false);
+  gameScreen.hidden = true;
+  showLevelIntro(0);
+});
+
+// Apply keyboard and touch input through the same direction-lock rules.
+function attemptMove(direction, isRepeat = false) {
+  if (!gameStarted) {
+    return;
+  }
+
+  const now = performance.now();
+  updateCountdown(now);
+
+  if (isRepeat || gameCompleted || gameOver) {
+    return;
+  }
+
+  if (direction === lockedDirection) {
+    flashDirectionHud();
+    playSound("blocked");
+    return;
+  }
+
+  const movement = movementDirections[direction];
+  const nextColumn = playerCell.column + movement.column;
+  const nextRow = playerCell.row + movement.row;
+  const columnCount = canvas.width / CELL_SIZE;
+  const rowCount = canvas.height / CELL_SIZE;
+
+  if (nextColumn < 0 || nextColumn >= columnCount || nextRow < 0 || nextRow >= rowCount) {
+    playSound("blocked");
+    return;
+  }
+
+  if (currentLevel.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+    playSound("blocked");
+    return;
+  }
+
+  const movementStart = getPlayerRenderPosition(now);
+  playerCell.column = nextColumn;
+  playerCell.row = nextRow;
+  playerMovement = {
+    from: movementStart,
+    to: { column: nextColumn, row: nextRow },
+    startedAt: now
+  };
+  movesUsed += 1;
+  lockedDirection = direction;
+  updateDirectionHud(lockedDirection);
+  animateDirectionHud("is-locking");
+  updateScore();
+  playSound("move");
+
+  if (playerTouchesHazard()) {
+    showGameOver();
+    return;
+  }
+
+  if (nextColumn === currentLevel.goal.column && nextRow === currentLevel.goal.row) {
+    gameCompleted = true;
+    timerRunning = false;
+    completionLevelLabel.textContent = currentLevel.name;
+    const isFinalLevel = currentLevelIndex === levels.length - 1;
+    completionTitle.textContent = isFinalLevel ? "You Win" : "Level Complete";
+    finalScoreDetails.hidden = !isFinalLevel;
+    nextLevelButton.hidden = isFinalLevel;
+    playAgainButton.hidden = !isFinalLevel;
+    if (isFinalLevel) {
+      saveHighScoreIfBeaten();
+      finalScoreDisplay.textContent = String(currentScore);
+      finalHighScoreDisplay.textContent = String(highScore);
+    }
+    completionOverlay.hidden = false;
+    touchControls.hidden = true;
+    playSound("win");
+  }
+}
+
+window.addEventListener("keydown", (event) => {
+  if (!gameStarted) {
+    return;
+  }
+
+  const direction = movementKeys[event.key.toLowerCase()];
+  if (!direction) {
+    return;
+  }
+
+  if (event.key.startsWith("Arrow")) {
+    event.preventDefault();
+  }
+
+  attemptMove(direction, event.repeat);
+});
+  </script>
+</body>
+</html>
