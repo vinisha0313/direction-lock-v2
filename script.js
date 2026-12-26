@@ -38,6 +38,7 @@ const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
 const WALL_INSET = 4;
 const HAZARD_STEP_INTERVAL = 900;
+const PLAYER_MOVE_DURATION = 160;
 const HIGH_SCORE_STORAGE_KEY = "direction-lock-high-score";
 const levels = [
   {
@@ -143,6 +144,7 @@ let highScore = loadHighScore();
 let currentTutorialStep = 0;
 let activeHazards = [];
 let lastHazardMoveAt = null;
+let playerMovement = null;
 
 highScoreDisplay.textContent = String(highScore);
 
@@ -183,10 +185,35 @@ function updateDirectionHud(direction) {
   lockedDirectionWord.textContent = movementDirections[direction].label;
 }
 
-function flashDirectionHud() {
-  directionHud.classList.remove("is-flashing");
+function animateDirectionHud(className) {
+  directionHud.classList.remove("is-flashing", "is-locking");
   void directionHud.offsetWidth;
-  directionHud.classList.add("is-flashing");
+  directionHud.classList.add(className);
+}
+
+function flashDirectionHud() {
+  animateDirectionHud("is-flashing");
+}
+
+function getPlayerRenderPosition(timestamp) {
+  if (playerMovement === null) {
+    return { column: playerCell.column, row: playerCell.row };
+  }
+
+  const progress = Math.min(1, (timestamp - playerMovement.startedAt) / PLAYER_MOVE_DURATION);
+  const easedProgress = 1 - Math.pow(1 - progress, 3);
+  const position = {
+    column: playerMovement.from.column
+      + (playerMovement.to.column - playerMovement.from.column) * easedProgress,
+    row: playerMovement.from.row
+      + (playerMovement.to.row - playerMovement.from.row) * easedProgress
+  };
+
+  if (progress === 1) {
+    playerMovement = null;
+  }
+
+  return position;
 }
 
 function showTutorialStep() {
@@ -213,6 +240,7 @@ function startLevel(levelIndex) {
   movesUsed = 0;
   playerCell.column = currentLevel.start.column;
   playerCell.row = currentLevel.start.row;
+  playerMovement = null;
   lockedDirection = null;
   gameCompleted = false;
   gameOver = false;
@@ -222,6 +250,7 @@ function startLevel(levelIndex) {
   playAgainButton.hidden = true;
   finalScoreDetails.hidden = true;
   restartButton.hidden = false;
+  directionHud.classList.remove("is-flashing", "is-locking");
   updateDirectionHud(lockedDirection);
   levelLabel.textContent = currentLevel.name;
   const arenaContents = currentLevel.hazards.length > 0
@@ -236,7 +265,7 @@ function startLevel(levelIndex) {
   startGameLoop();
 }
 
-function drawArena() {
+function drawArena(timestamp) {
   context.fillStyle = "#0d1323";
   context.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -283,13 +312,14 @@ function drawArena() {
 
   const goalX = currentLevel.goal.column * CELL_SIZE;
   const goalY = currentLevel.goal.row * CELL_SIZE;
+  const goalPulse = (Math.sin(timestamp / 220) + 1) / 2;
   context.save();
   context.shadowColor = "#ffc857";
-  context.shadowBlur = 18;
-  context.fillStyle = "rgb(255 200 87 / 12%)";
+  context.shadowBlur = 14 + goalPulse * 12;
+  context.fillStyle = `rgb(255 200 87 / ${8 + goalPulse * 8}%)`;
   context.fillRect(goalX + 2, goalY + 2, CELL_SIZE - 4, CELL_SIZE - 4);
   context.strokeStyle = "#ffc857";
-  context.lineWidth = 2;
+  context.lineWidth = 1.5 + goalPulse;
   context.strokeRect(goalX + 7, goalY + 7, CELL_SIZE - 14, CELL_SIZE - 14);
   context.beginPath();
   context.arc(goalX + CELL_SIZE / 2, goalY + CELL_SIZE / 2, 3, 0, Math.PI * 2);
@@ -321,10 +351,11 @@ function drawArena() {
   }
 
   const playerOffset = (CELL_SIZE - PLAYER_SIZE) / 2;
+  const playerPosition = getPlayerRenderPosition(timestamp);
   context.fillStyle = "#77e0cc";
   context.fillRect(
-    playerCell.column * CELL_SIZE + playerOffset,
-    playerCell.row * CELL_SIZE + playerOffset,
+    playerPosition.column * CELL_SIZE + playerOffset,
+    playerPosition.row * CELL_SIZE + playerOffset,
     PLAYER_SIZE,
     PLAYER_SIZE
   );
@@ -424,8 +455,8 @@ function gameLoop(timestamp) {
     }
   }
 
-  drawArena();
-  if (gameCompleted || gameOver) {
+  drawArena(timestamp);
+  if ((gameCompleted || gameOver) && playerMovement === null) {
     gameLoopRunning = false;
     return;
   }
@@ -447,6 +478,7 @@ function restartLevel() {
   movesUsed = 0;
   playerCell.column = currentLevel.start.column;
   playerCell.row = currentLevel.start.row;
+  playerMovement = null;
   lockedDirection = null;
   gameCompleted = false;
   gameOver = false;
@@ -456,7 +488,7 @@ function restartLevel() {
   playAgainButton.hidden = true;
   finalScoreDetails.hidden = true;
   restartButton.hidden = false;
-  directionHud.classList.remove("is-flashing");
+  directionHud.classList.remove("is-flashing", "is-locking");
   updateDirectionHud(lockedDirection);
   resetCountdown();
   startGameLoop();
@@ -522,7 +554,8 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  updateCountdown(performance.now());
+  const now = performance.now();
+  updateCountdown(now);
 
   if (event.repeat || gameCompleted || gameOver) {
     return;
@@ -547,11 +580,18 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  const movementStart = getPlayerRenderPosition(now);
   playerCell.column = nextColumn;
   playerCell.row = nextRow;
+  playerMovement = {
+    from: movementStart,
+    to: { column: nextColumn, row: nextRow },
+    startedAt: now
+  };
   movesUsed += 1;
   lockedDirection = direction;
   updateDirectionHud(lockedDirection);
+  animateDirectionHud("is-locking");
   updateScore();
 
   if (playerTouchesHazard()) {

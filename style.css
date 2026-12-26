@@ -339,11 +339,23 @@ h1 span {
   animation: locked-direction-flash 300ms ease-out;
 }
 
+.direction-hud.is-locking .locked-direction-status {
+  animation: direction-lock-feedback 400ms ease-out;
+}
+
 @keyframes locked-direction-flash {
   35% {
     border-color: #77e0cc;
     background: #193530;
     box-shadow: 0 0 24px rgb(119 224 204 / 48%);
+  }
+}
+
+@keyframes direction-lock-feedback {
+  35% {
+    color: #ffc857;
+    text-shadow: 0 0 12px rgb(255 200 87 / 75%);
+    transform: scale(1.08);
   }
 }
 
