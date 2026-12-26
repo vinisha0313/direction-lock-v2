@@ -178,6 +178,7 @@ function updateMuteButton() {
   muteButton.setAttribute("aria-pressed", String(soundMuted));
 }
 
+// Reuse one Web Audio context and route all cues through the mute gain.
 function getAudioContext() {
   if (audioContext !== null) {
     return audioContext;
@@ -217,6 +218,7 @@ function resumeAudioContext() {
   }
 }
 
+// Synthesize a short effect only when audio is enabled and available.
 function playSound(cueName) {
   if (soundMuted) {
     return;
@@ -289,6 +291,7 @@ function loadHighScore() {
   return parsedHighScore;
 }
 
+// Keep the live score and persisted high score in sync.
 function updateScore() {
   currentScore = Math.max(0, timerSecondsRemaining * 10 - movesUsed);
   currentScoreDisplay.textContent = String(currentScore);
@@ -321,6 +324,7 @@ function flashDirectionHud() {
   animateDirectionHud("is-flashing");
 }
 
+// Animate between logical grid cells without changing collision state.
 function getPlayerRenderPosition(timestamp) {
   if (playerMovement === null) {
     return { column: playerCell.column, row: playerCell.row };
@@ -359,6 +363,7 @@ function showLevelIntro(levelIndex) {
   levelIntroScreen.hidden = false;
 }
 
+// Restore the selected level's initial state and clear terminal overlays.
 function resetLevelState(levelIndex) {
   currentLevelIndex = levelIndex;
   currentLevel = levels[currentLevelIndex];
@@ -386,6 +391,7 @@ function resetLevelState(levelIndex) {
   canvas.setAttribute("aria-label", `${currentLevel.name} arena with ${arenaContents}`);
 }
 
+// Leave the briefing/tutorial and start a fresh timed run.
 function startLevel(levelIndex) {
   resetLevelState(levelIndex);
   touchControls.hidden = false;
@@ -397,6 +403,7 @@ function startLevel(levelIndex) {
   startGameLoop();
 }
 
+// Render the level and the player's interpolated position.
 function drawArena(timestamp) {
   context.fillStyle = "#0d1323";
   context.fillRect(0, 0, canvas.width, canvas.height);
@@ -493,6 +500,7 @@ function drawArena(timestamp) {
   );
 }
 
+// Advance patrols on their fixed paths and check for player collisions.
 function updateHazards(timestamp) {
   if (activeHazards.length === 0) {
     return;
@@ -538,6 +546,7 @@ function playerTouchesHazard() {
   });
 }
 
+// Stop the countdown and present a single terminal loss state.
 function showGameOver(message = "Game Over") {
   if (gameOver) {
     return;
@@ -555,6 +564,7 @@ function showGameOver(message = "Game Over") {
   playSound("lose");
 }
 
+// Reset the level timer, optionally keeping it paused on an intro screen.
 function resetCountdown(startTimer = true) {
   timerSecondsRemaining = currentLevel.timeSeconds;
   timerStartedAt = startTimer ? performance.now() : null;
@@ -563,6 +573,7 @@ function resetCountdown(startTimer = true) {
   updateScore();
 }
 
+// Recompute time remaining and transition to Time Up at zero.
 function updateCountdown(timestamp) {
   if (!timerRunning) {
     return;
@@ -585,6 +596,7 @@ function updateCountdown(timestamp) {
   }
 }
 
+// Advance one frame and stop requesting frames once gameplay is inactive.
 function gameLoop(timestamp) {
   if (!gameStarted) {
     gameLoopRunning = false;
@@ -607,6 +619,7 @@ function gameLoop(timestamp) {
   window.requestAnimationFrame(gameLoop);
 }
 
+// Guard the animation loop against duplicate starts.
 function startGameLoop() {
   if (gameLoopRunning) {
     return;
@@ -616,6 +629,7 @@ function startGameLoop() {
   window.requestAnimationFrame(gameLoop);
 }
 
+// Restore this level and restart its timer without changing the high score.
 function restartLevel() {
   resetLevelState(currentLevelIndex);
   touchControls.hidden = false;
@@ -675,6 +689,7 @@ playAgainButton.addEventListener("click", () => {
   showLevelIntro(0);
 });
 
+// Apply keyboard and touch input through the same direction-lock rules.
 function attemptMove(direction, isRepeat = false) {
   if (!gameStarted) {
     return;

@@ -83,6 +83,37 @@ h1 span {
   line-height: 1.6;
 }
 
+#title-screen .description {
+  margin-bottom: 0;
+}
+
+.how-to-play {
+  max-width: 440px;
+  margin: 18px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(137 159 207 / 17%);
+  text-align: left;
+}
+
+.how-to-play h2 {
+  margin: 0 0 6px;
+  color: #77e0cc;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.how-to-play p {
+  margin: 0;
+  color: #aab4ca;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.how-to-play + .start-button {
+  margin-top: 18px;
+}
+
 .level-details {
   display: grid;
   gap: 8px;
@@ -411,6 +442,29 @@ canvas {
     line-height: 1.4;
   }
 
+  #title-screen .description {
+    margin: 8px 0 0;
+  }
+
+  .how-to-play {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .how-to-play h2 {
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  .how-to-play p {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .how-to-play + .start-button {
+    margin-top: 12px;
+  }
+
   .level-details {
     gap: 6px;
     margin: 14px auto 18px;
@@ -435,15 +489,17 @@ canvas {
 
 @media (max-height: 400px) {
   .title-card {
-    padding: 12px;
+    padding: 6px 10px;
   }
 
   .eyebrow {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
   }
 
   h1 {
-    font-size: clamp(28px, 8vh, 36px);
+    font-size: clamp(24px, 8vh, 36px);
   }
 
   .tutorial-screen h2 {
@@ -452,6 +508,31 @@ canvas {
 
   .description {
     margin: 8px 0 12px;
+  }
+
+  #title-screen .description {
+    margin: 6px 0 0;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .how-to-play {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+
+  .how-to-play h2 {
+    margin-bottom: 2px;
+    font-size: 12px;
+  }
+
+  .how-to-play p {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+
+  .how-to-play + .start-button {
+    margin-top: 4px;
   }
 
   .level-details {
@@ -464,7 +545,8 @@ canvas {
   }
 
   .start-button {
-    padding: 10px 16px;
+    min-width: 160px;
+    padding: 8px 14px;
   }
 }
 
