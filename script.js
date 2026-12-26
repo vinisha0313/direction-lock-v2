@@ -23,11 +23,16 @@ const countdownDisplay = document.querySelector("#countdown-display");
 const currentScoreDisplay = document.querySelector("#current-score");
 const highScoreDisplay = document.querySelector("#high-score");
 const completionLevelLabel = document.querySelector("#completion-level-label");
+const completionTitle = document.querySelector("#completion-title");
 const completionOverlay = document.querySelector("#completion-overlay");
+const finalScoreDetails = document.querySelector("#final-score-details");
+const finalScoreDisplay = document.querySelector("#final-score");
+const finalHighScoreDisplay = document.querySelector("#final-high-score");
 const gameOverLevelLabel = document.querySelector("#game-over-level-label");
 const gameOverMessage = document.querySelector("#game-over-message");
 const gameOverOverlay = document.querySelector("#game-over-overlay");
 const retryButton = document.querySelector("#retry-button");
+const playAgainButton = document.querySelector("#play-again-button");
 const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
@@ -214,6 +219,8 @@ function startLevel(levelIndex) {
   completionOverlay.hidden = true;
   gameOverOverlay.hidden = true;
   nextLevelButton.hidden = true;
+  playAgainButton.hidden = true;
+  finalScoreDetails.hidden = true;
   restartButton.hidden = false;
   updateDirectionHud(lockedDirection);
   levelLabel.textContent = currentLevel.name;
@@ -446,6 +453,8 @@ function restartLevel() {
   completionOverlay.hidden = true;
   gameOverOverlay.hidden = true;
   nextLevelButton.hidden = true;
+  playAgainButton.hidden = true;
+  finalScoreDetails.hidden = true;
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud(lockedDirection);
@@ -488,6 +497,15 @@ nextLevelButton.addEventListener("click", () => {
   gameScreen.hidden = true;
   completionOverlay.hidden = true;
   showLevelIntro(1);
+});
+
+playAgainButton.addEventListener("click", () => {
+  gameStarted = false;
+  gameCompleted = true;
+  timerRunning = false;
+  gameScreen.hidden = true;
+  completionOverlay.hidden = true;
+  showLevelIntro(0);
 });
 
 window.addEventListener("keydown", (event) => {
@@ -545,7 +563,15 @@ window.addEventListener("keydown", (event) => {
     gameCompleted = true;
     timerRunning = false;
     completionLevelLabel.textContent = currentLevel.name;
-    nextLevelButton.hidden = currentLevelIndex !== 0;
+    const isFinalLevel = currentLevelIndex === levels.length - 1;
+    completionTitle.textContent = isFinalLevel ? "You Win" : "Level Complete";
+    finalScoreDetails.hidden = !isFinalLevel;
+    nextLevelButton.hidden = isFinalLevel;
+    playAgainButton.hidden = !isFinalLevel;
+    if (isFinalLevel) {
+      finalScoreDisplay.textContent = String(currentScore);
+      finalHighScoreDisplay.textContent = String(highScore);
+    }
     completionOverlay.hidden = false;
   }
 });

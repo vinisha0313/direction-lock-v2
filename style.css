@@ -197,6 +197,14 @@ h1 span {
   margin-top: 22px;
 }
 
+.final-score-details {
+  margin: 20px auto 0;
+}
+
+.final-score-details[hidden] {
+  display: none;
+}
+
 .game-over-card {
   border-color: rgb(255 70 85 / 60%);
   box-shadow: 0 0 42px rgb(255 70 85 / 24%), 0 24px 60px rgb(0 0 0 / 42%);

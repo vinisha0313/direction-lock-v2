@@ -78,9 +78,16 @@
       <div class="completion-overlay" id="completion-overlay" role="status" aria-live="polite" hidden>
         <div class="completion-card">
           <p id="completion-level-label">Level 1</p>
-          <h2>Level Complete</h2>
+          <h2 id="completion-title">Level Complete</h2>
+          <div class="level-details final-score-details" id="final-score-details" hidden>
+            <p><span>Final Score:</span><strong id="final-score">0</strong></p>
+            <p><span>High Score:</span><strong id="final-high-score">0</strong></p>
+          </div>
           <button class="start-button completion-next-button" id="next-level-button" type="button" hidden>
             Next Level <span aria-hidden="true">→</span>
+          </button>
+          <button class="start-button completion-next-button" id="play-again-button" type="button" hidden>
+            Play Again <span aria-hidden="true">→</span>
           </button>
         </div>
       </div>
