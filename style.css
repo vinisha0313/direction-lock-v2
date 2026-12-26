@@ -241,11 +241,10 @@ h1 span {
   pointer-events: none;
 }
 
-.restart-button {
+.restart-button,
+.mute-button {
   position: fixed;
   top: 16px;
-  right: 16px;
-  z-index: 3;
   padding: 10px 14px;
   border: 1px solid rgb(137 159 207 / 35%);
   border-radius: 8px;
@@ -258,12 +257,25 @@ h1 span {
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.restart-button:hover {
+.restart-button {
+  right: 16px;
+  z-index: 3;
+}
+
+.mute-button {
+  top: 60px;
+  right: 16px;
+  z-index: 4;
+}
+
+.restart-button:hover,
+.mute-button:hover {
   border-color: #77e0cc;
   background: #172638;
 }
 
-.restart-button:focus-visible {
+.restart-button:focus-visible,
+.mute-button:focus-visible {
   outline: 3px solid #f4f6ff;
   outline-offset: 3px;
 }

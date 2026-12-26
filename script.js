@@ -8,6 +8,7 @@ const tutorialStepCount = document.querySelector("#tutorial-step-count");
 const tutorialMessage = document.querySelector("#tutorial-message");
 const tutorialNextButton = document.querySelector("#tutorial-next-button");
 const tutorialNextLabel = document.querySelector("#tutorial-next-label");
+const muteButton = document.querySelector("#mute-button");
 const restartButton = document.querySelector("#restart-button");
 const nextLevelButton = document.querySelector("#next-level-button");
 const levelIntroTitle = document.querySelector("#level-intro-title");
@@ -40,6 +41,24 @@ const WALL_INSET = 4;
 const HAZARD_STEP_INTERVAL = 900;
 const PLAYER_MOVE_DURATION = 160;
 const HIGH_SCORE_STORAGE_KEY = "direction-lock-high-score";
+const AUDIO_CUES = {
+  move: [
+    { frequency: 520, delay: 0, duration: 0.07, waveform: "sine" }
+  ],
+  blocked: [
+    { frequency: 170, delay: 0, duration: 0.12, waveform: "triangle" }
+  ],
+  win: [
+    { frequency: 523, delay: 0, duration: 0.16, waveform: "sine" },
+    { frequency: 659, delay: 0.12, duration: 0.16, waveform: "sine" },
+    { frequency: 784, delay: 0.24, duration: 0.24, waveform: "sine" }
+  ],
+  lose: [
+    { frequency: 392, delay: 0, duration: 0.18, waveform: "triangle" },
+    { frequency: 294, delay: 0.16, duration: 0.18, waveform: "triangle" },
+    { frequency: 196, delay: 0.32, duration: 0.28, waveform: "triangle" }
+  ]
+};
 const levels = [
   {
     name: "Level 1",
@@ -145,8 +164,114 @@ let currentTutorialStep = 0;
 let activeHazards = [];
 let lastHazardMoveAt = null;
 let playerMovement = null;
+let audioContext = null;
+let masterGain = null;
+let soundMuted = false;
+let audioUnavailableReported = false;
 
 highScoreDisplay.textContent = String(highScore);
+updateMuteButton();
+
+function updateMuteButton() {
+  muteButton.textContent = soundMuted ? "Sound Off" : "Sound On";
+  muteButton.setAttribute("aria-pressed", String(soundMuted));
+}
+
+function getAudioContext() {
+  if (audioContext !== null) {
+    return audioContext;
+  }
+
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    if (!audioUnavailableReported) {
+      console.error("Web Audio API is not available in this browser.");
+      audioUnavailableReported = true;
+    }
+    return null;
+  }
+
+  try {
+    audioContext = new AudioContextConstructor();
+  } catch (error) {
+    console.error("Unable to initialize Web Audio playback.", error);
+    return null;
+  }
+  masterGain = audioContext.createGain();
+  masterGain.gain.value = soundMuted ? 0 : 1;
+  masterGain.connect(audioContext.destination);
+  return audioContext;
+}
+
+function resumeAudioContext() {
+  if (soundMuted) {
+    return;
+  }
+
+  const context = getAudioContext();
+  if (context !== null && context.state === "suspended") {
+    context.resume().catch((error) => {
+      console.error("Unable to resume Web Audio playback.", error);
+    });
+  }
+}
+
+function playSound(cueName) {
+  if (soundMuted) {
+    return;
+  }
+
+  const context = getAudioContext();
+  if (context === null) {
+    return;
+  }
+  if (context.state === "closed") {
+    console.error("Cannot play sound because the Web Audio context is closed.");
+    return;
+  }
+
+  const scheduleCue = () => {
+    if (soundMuted) {
+      return;
+    }
+
+    const cueStart = context.currentTime;
+    for (const note of AUDIO_CUES[cueName]) {
+      const noteStart = cueStart + note.delay;
+      const oscillator = context.createOscillator();
+      const noteGain = context.createGain();
+      oscillator.type = note.waveform;
+      oscillator.frequency.setValueAtTime(note.frequency, noteStart);
+      noteGain.gain.setValueAtTime(0.0001, noteStart);
+      noteGain.gain.exponentialRampToValueAtTime(0.08, noteStart + 0.01);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, noteStart + note.duration);
+      oscillator.connect(noteGain);
+      noteGain.connect(masterGain);
+      oscillator.start(noteStart);
+      oscillator.stop(noteStart + note.duration);
+    }
+  };
+
+  if (context.state === "suspended") {
+    context.resume().then(scheduleCue).catch((error) => {
+      console.error("Unable to resume Web Audio playback.", error);
+    });
+    return;
+  }
+
+  scheduleCue();
+}
+
+muteButton.addEventListener("click", () => {
+  soundMuted = !soundMuted;
+  updateMuteButton();
+  if (masterGain !== null) {
+    masterGain.gain.setValueAtTime(soundMuted ? 0 : 1, audioContext.currentTime);
+  }
+  if (!soundMuted) {
+    resumeAudioContext();
+  }
+});
 
 function loadHighScore() {
   const storedHighScore = window.localStorage.getItem(HIGH_SCORE_STORAGE_KEY);
@@ -407,6 +532,10 @@ function playerTouchesHazard() {
 }
 
 function showGameOver(message = "Game Over") {
+  if (gameOver) {
+    return;
+  }
+
   gameOver = true;
   timerRunning = false;
   completionOverlay.hidden = true;
@@ -415,6 +544,7 @@ function showGameOver(message = "Game Over") {
   gameOverLevelLabel.textContent = currentLevel.name;
   gameOverMessage.textContent = message;
   gameOverOverlay.hidden = false;
+  playSound("lose");
 }
 
 function resetCountdown() {
@@ -495,6 +625,7 @@ function restartLevel() {
 }
 
 startButton.addEventListener("click", () => {
+  resumeAudioContext();
   titleScreen.hidden = true;
   showLevelIntro(0);
 });
@@ -563,6 +694,7 @@ window.addEventListener("keydown", (event) => {
 
   if (direction === lockedDirection) {
     flashDirectionHud();
+    playSound("blocked");
     return;
   }
 
@@ -573,10 +705,12 @@ window.addEventListener("keydown", (event) => {
   const rowCount = canvas.height / CELL_SIZE;
 
   if (nextColumn < 0 || nextColumn >= columnCount || nextRow < 0 || nextRow >= rowCount) {
+    playSound("blocked");
     return;
   }
 
   if (currentLevel.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+    playSound("blocked");
     return;
   }
 
@@ -593,6 +727,7 @@ window.addEventListener("keydown", (event) => {
   updateDirectionHud(lockedDirection);
   animateDirectionHud("is-locking");
   updateScore();
+  playSound("move");
 
   if (playerTouchesHazard()) {
     showGameOver();
@@ -613,5 +748,6 @@ window.addEventListener("keydown", (event) => {
       finalHighScoreDisplay.textContent = String(highScore);
     }
     completionOverlay.hidden = false;
+    playSound("win");
   }
 });
