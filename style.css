@@ -209,6 +209,33 @@ h1 span {
   pointer-events: none;
 }
 
+.restart-button {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  padding: 10px 14px;
+  border: 1px solid rgb(137 159 207 / 35%);
+  border-radius: 8px;
+  background: rgb(9 13 24 / 94%);
+  color: #f4f6ff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.restart-button:hover {
+  border-color: #77e0cc;
+  background: #172638;
+}
+
+.restart-button:focus-visible {
+  outline: 3px solid #f4f6ff;
+  outline-offset: 3px;
+}
+
 .direction-hud-label {
   color: #8b9bb9;
   font-size: 10px;

@@ -8,6 +8,7 @@ const tutorialStepCount = document.querySelector("#tutorial-step-count");
 const tutorialMessage = document.querySelector("#tutorial-message");
 const tutorialNextButton = document.querySelector("#tutorial-next-button");
 const tutorialNextLabel = document.querySelector("#tutorial-next-label");
+const restartButton = document.querySelector("#restart-button");
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 const directionHud = document.querySelector("#direction-hud");
@@ -52,7 +53,8 @@ const tutorialSteps = [
   "Choose a different direction to continue. Blocked moves don't change the lock."
 ];
 let lockedDirection = null;
-let gameLoopStarted = false;
+let gameStarted = false;
+let gameLoopRunning = false;
 let gameCompleted = false;
 let currentTutorialStep = 0;
 
@@ -163,9 +165,32 @@ function drawArena() {
 
 function gameLoop() {
   drawArena();
-  if (!gameCompleted) {
-    window.requestAnimationFrame(gameLoop);
+  if (gameCompleted) {
+    gameLoopRunning = false;
+    return;
   }
+
+  window.requestAnimationFrame(gameLoop);
+}
+
+function startGameLoop() {
+  if (gameLoopRunning) {
+    return;
+  }
+
+  gameLoopRunning = true;
+  window.requestAnimationFrame(gameLoop);
+}
+
+function restartLevel() {
+  playerCell.column = level.start.column;
+  playerCell.row = level.start.row;
+  lockedDirection = null;
+  gameCompleted = false;
+  completionOverlay.hidden = true;
+  directionHud.classList.remove("is-flashing");
+  updateDirectionHud(lockedDirection);
+  startGameLoop();
 }
 
 startButton.addEventListener("click", () => {
@@ -189,14 +214,14 @@ tutorialNextButton.addEventListener("click", () => {
 
   tutorialScreen.hidden = true;
   gameScreen.hidden = false;
-  if (!gameLoopStarted) {
-    gameLoopStarted = true;
-    window.requestAnimationFrame(gameLoop);
-  }
+  gameStarted = true;
+  startGameLoop();
 });
 
+restartButton.addEventListener("click", restartLevel);
+
 window.addEventListener("keydown", (event) => {
-  if (!gameLoopStarted) {
+  if (!gameStarted) {
     return;
   }
 
