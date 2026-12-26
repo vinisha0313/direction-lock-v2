@@ -25,6 +25,7 @@ const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
 const WALL_INSET = 4;
+const HAZARD_STEP_INTERVAL = 900;
 const levels = [
   {
     name: "Level 1",
@@ -38,7 +39,8 @@ const levels = [
       { column: 8, row: 9 },
       { column: 11, row: 4 },
       { column: 12, row: 4 }
-    ]
+    ],
+    hazards: []
   },
   {
     name: "Level 2",
@@ -59,6 +61,33 @@ const levels = [
       { column: 4, row: 8 },
       { column: 5, row: 8 },
       { column: 6, row: 8 }
+    ],
+    hazards: [
+      {
+        path: [
+          { column: 7, row: 2 },
+          { column: 8, row: 2 },
+          { column: 9, row: 2 },
+          { column: 10, row: 2 }
+        ]
+      },
+      {
+        path: [
+          { column: 2, row: 9 },
+          { column: 2, row: 10 },
+          { column: 2, row: 11 },
+          { column: 2, row: 12 }
+        ]
+      },
+      {
+        path: [
+          { column: 10, row: 12 },
+          { column: 11, row: 12 },
+          { column: 12, row: 12 },
+          { column: 13, row: 12 },
+          { column: 14, row: 12 }
+        ]
+      }
     ]
   }
 ];
@@ -92,6 +121,8 @@ let gameStarted = false;
 let gameLoopRunning = false;
 let gameCompleted = false;
 let currentTutorialStep = 0;
+let activeHazards = [];
+let lastHazardMoveAt = null;
 
 function updateDirectionHud(direction) {
   if (!direction) {
@@ -130,6 +161,7 @@ function showLevelIntro(levelIndex) {
 function startLevel(levelIndex) {
   currentLevelIndex = levelIndex;
   currentLevel = levels[currentLevelIndex];
+  resetHazards();
   playerCell.column = currentLevel.start.column;
   playerCell.row = currentLevel.start.row;
   lockedDirection = null;
@@ -138,7 +170,10 @@ function startLevel(levelIndex) {
   nextLevelButton.hidden = true;
   updateDirectionHud(lockedDirection);
   levelLabel.textContent = currentLevel.name;
-  canvas.setAttribute("aria-label", `${currentLevel.name} arena with player and goal`);
+  const arenaContents = currentLevel.hazards.length > 0
+    ? "player, goal, and moving hazards"
+    : "player and goal";
+  canvas.setAttribute("aria-label", `${currentLevel.name} arena with ${arenaContents}`);
   levelIntroScreen.hidden = true;
   tutorialScreen.hidden = true;
   gameScreen.hidden = false;
@@ -216,6 +251,20 @@ function drawArena() {
     canvas.height - BORDER_WIDTH
   );
 
+  for (const hazard of activeHazards) {
+    const cell = hazard.path[hazard.pathIndex];
+    const centerX = cell.column * CELL_SIZE + CELL_SIZE / 2;
+    const centerY = cell.row * CELL_SIZE + CELL_SIZE / 2;
+    context.save();
+    context.shadowColor = "#ff4655";
+    context.shadowBlur = 12;
+    context.fillStyle = "#ff4655";
+    context.beginPath();
+    context.arc(centerX, centerY, 11, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
   const playerOffset = (CELL_SIZE - PLAYER_SIZE) / 2;
   context.fillStyle = "#77e0cc";
   context.fillRect(
@@ -226,7 +275,45 @@ function drawArena() {
   );
 }
 
-function gameLoop() {
+function updateHazards(timestamp) {
+  if (activeHazards.length === 0) {
+    return;
+  }
+
+  if (lastHazardMoveAt === null) {
+    lastHazardMoveAt = timestamp;
+    return;
+  }
+
+  if (timestamp - lastHazardMoveAt < HAZARD_STEP_INTERVAL) {
+    return;
+  }
+
+  lastHazardMoveAt = timestamp;
+  for (const hazard of activeHazards) {
+    let nextIndex = hazard.pathIndex + hazard.step;
+    if (nextIndex < 0 || nextIndex >= hazard.path.length) {
+      hazard.step *= -1;
+      nextIndex = hazard.pathIndex + hazard.step;
+    }
+    hazard.pathIndex = nextIndex;
+  }
+}
+
+function resetHazards() {
+  activeHazards = currentLevel.hazards.map((hazard) => ({
+    path: hazard.path,
+    pathIndex: 0,
+    step: 1
+  }));
+  lastHazardMoveAt = null;
+}
+
+function gameLoop(timestamp) {
+  if (!gameCompleted) {
+    updateHazards(timestamp);
+  }
+
   drawArena();
   if (gameCompleted) {
     gameLoopRunning = false;
@@ -246,6 +333,7 @@ function startGameLoop() {
 }
 
 function restartLevel() {
+  resetHazards();
   playerCell.column = currentLevel.start.column;
   playerCell.row = currentLevel.start.row;
   lockedDirection = null;
