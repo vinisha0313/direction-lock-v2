@@ -19,9 +19,11 @@ const directionHud = document.querySelector("#direction-hud");
 const lockedDirectionArrow = document.querySelector("#locked-direction-arrow");
 const lockedDirectionWord = document.querySelector("#locked-direction-word");
 const levelLabel = document.querySelector("#level-label");
+const countdownDisplay = document.querySelector("#countdown-display");
 const completionLevelLabel = document.querySelector("#completion-level-label");
 const completionOverlay = document.querySelector("#completion-overlay");
 const gameOverLevelLabel = document.querySelector("#game-over-level-label");
+const gameOverMessage = document.querySelector("#game-over-message");
 const gameOverOverlay = document.querySelector("#game-over-overlay");
 const retryButton = document.querySelector("#retry-button");
 const CELL_SIZE = 40;
@@ -33,7 +35,7 @@ const levels = [
   {
     name: "Level 1",
     difficulty: "Easy",
-    time: "60s",
+    timeSeconds: 60,
     start: { column: 2, row: 7 },
     goal: { column: 8, row: 7 },
     walls: [
@@ -48,7 +50,7 @@ const levels = [
   {
     name: "Level 2",
     difficulty: "Medium",
-    time: "45s",
+    timeSeconds: 45,
     start: { column: 2, row: 2 },
     goal: { column: 12, row: 10 },
     walls: [
@@ -124,6 +126,9 @@ let gameStarted = false;
 let gameLoopRunning = false;
 let gameCompleted = false;
 let gameOver = false;
+let timerRunning = false;
+let timerStartedAt = null;
+let timerSecondsRemaining = currentLevel.timeSeconds;
 let currentTutorialStep = 0;
 let activeHazards = [];
 let lastHazardMoveAt = null;
@@ -158,7 +163,7 @@ function showLevelIntro(levelIndex) {
   const pendingLevel = levels[levelIndex];
   levelIntroTitle.textContent = pendingLevel.name;
   levelIntroDifficulty.textContent = pendingLevel.difficulty;
-  levelIntroTime.textContent = pendingLevel.time;
+  levelIntroTime.textContent = `${pendingLevel.timeSeconds}s`;
   levelIntroScreen.hidden = false;
 }
 
@@ -181,6 +186,7 @@ function startLevel(levelIndex) {
     ? "player, goal, and moving hazards"
     : "player and goal";
   canvas.setAttribute("aria-label", `${currentLevel.name} arena with ${arenaContents}`);
+  resetCountdown();
   levelIntroScreen.hidden = true;
   tutorialScreen.hidden = true;
   gameScreen.hidden = false;
@@ -327,18 +333,51 @@ function playerTouchesHazard() {
   });
 }
 
-function showGameOver() {
+function showGameOver(message = "Game Over") {
   gameOver = true;
+  timerRunning = false;
   completionOverlay.hidden = true;
   nextLevelButton.hidden = true;
   restartButton.hidden = true;
   gameOverLevelLabel.textContent = currentLevel.name;
+  gameOverMessage.textContent = message;
   gameOverOverlay.hidden = false;
+}
+
+function resetCountdown() {
+  timerSecondsRemaining = currentLevel.timeSeconds;
+  timerStartedAt = performance.now();
+  timerRunning = true;
+  countdownDisplay.textContent = `${timerSecondsRemaining}s`;
+}
+
+function updateCountdown(timestamp) {
+  if (!timerRunning) {
+    return;
+  }
+
+  const elapsed = timestamp - timerStartedAt;
+  const secondsRemaining = Math.max(
+    0,
+    Math.ceil((currentLevel.timeSeconds * 1000 - elapsed) / 1000)
+  );
+
+  if (secondsRemaining !== timerSecondsRemaining) {
+    timerSecondsRemaining = secondsRemaining;
+    countdownDisplay.textContent = `${timerSecondsRemaining}s`;
+  }
+
+  if (secondsRemaining === 0) {
+    showGameOver("Time Up");
+  }
 }
 
 function gameLoop(timestamp) {
   if (!gameCompleted && !gameOver) {
-    updateHazards(timestamp);
+    updateCountdown(timestamp);
+    if (!gameOver) {
+      updateHazards(timestamp);
+    }
   }
 
   drawArena();
@@ -372,6 +411,7 @@ function restartLevel() {
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud(lockedDirection);
+  resetCountdown();
   startGameLoop();
 }
 
@@ -426,6 +466,8 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
+  updateCountdown(performance.now());
+
   if (event.repeat || gameCompleted || gameOver) {
     return;
   }
@@ -461,6 +503,7 @@ window.addEventListener("keydown", (event) => {
 
   if (nextColumn === currentLevel.goal.column && nextRow === currentLevel.goal.row) {
     gameCompleted = true;
+    timerRunning = false;
     completionLevelLabel.textContent = currentLevel.name;
     nextLevelButton.hidden = currentLevelIndex !== 0;
     completionOverlay.hidden = false;

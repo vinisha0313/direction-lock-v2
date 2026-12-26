@@ -47,13 +47,19 @@
     </section>
 
     <section class="game-screen" id="game-screen" aria-label="Game" hidden>
-      <div class="direction-hud" id="direction-hud" aria-live="polite" aria-atomic="true">
+      <div class="direction-hud" id="direction-hud">
         <span class="level-label" id="level-label">Level 1</span>
-        <span class="direction-hud-label">Locked direction</span>
-        <span class="direction-hud-value">
-          <span class="direction-hud-arrow" id="locked-direction-arrow" aria-hidden="true">—</span>
-          <span id="locked-direction-word">None</span>
+        <span class="timer-row">
+          <span>Time</span>
+          <span class="timer-value" id="countdown-display" role="timer" aria-label="Time remaining">60s</span>
         </span>
+        <div class="locked-direction-status" aria-live="polite" aria-atomic="true">
+          <span class="direction-hud-label">Locked direction</span>
+          <span class="direction-hud-value">
+            <span class="direction-hud-arrow" id="locked-direction-arrow" aria-hidden="true">—</span>
+            <span id="locked-direction-word">None</span>
+          </span>
+        </div>
       </div>
       <button class="restart-button" id="restart-button" type="button" aria-label="Restart current level">
         Restart
@@ -73,7 +79,7 @@
       <div class="completion-overlay game-over-overlay" id="game-over-overlay" role="status" aria-live="polite" hidden>
         <div class="completion-card game-over-card">
           <p id="game-over-level-label">Level 2</p>
-          <h2>Game Over</h2>
+          <h2 id="game-over-message">Game Over</h2>
           <button class="start-button" id="retry-button" type="button">
             Retry <span aria-hidden="true">→</span>
           </button>

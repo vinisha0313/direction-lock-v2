@@ -276,6 +276,26 @@ h1 span {
   text-transform: uppercase;
 }
 
+.timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: #8b9bb9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.timer-value {
+  color: #f4f6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.locked-direction-status {
+  display: grid;
+  gap: 5px;
+}
+
 .direction-hud-value {
   display: flex;
   align-items: center;
