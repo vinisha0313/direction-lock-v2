@@ -45,6 +45,10 @@ body {
   text-align: center;
 }
 
+.title-screen[hidden] {
+  display: none;
+}
+
 .title-card {
   padding: 36px 24px;
 }
@@ -107,6 +111,8 @@ h1 span {
 }
 
 .game-screen {
+  position: fixed;
+  inset: 0;
   display: grid;
   place-items: center;
 }
@@ -117,18 +123,13 @@ h1 span {
 
 canvas {
   display: block;
-  width: min(800px, calc(100vw - 48px));
-  height: auto;
-  border: 1px solid rgb(137 159 207 / 24%);
+  width: min(100vw, calc(100vh * 4 / 3));
+  height: min(100vh, calc(100vw * 3 / 4));
   background: #0d1323;
-  box-shadow: 0 28px 90px rgb(0 0 0 / 38%);
+  box-shadow: inset 0 0 0 1px rgb(137 159 207 / 24%), 0 28px 90px rgb(0 0 0 / 38%);
 }
 
 @media (max-height: 560px) {
-  body {
-    overflow: auto;
-  }
-
   .title-screen {
     min-height: 500px;
   }
