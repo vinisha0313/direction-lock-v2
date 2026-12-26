@@ -291,6 +291,21 @@ h1 span {
   font-variant-numeric: tabular-nums;
 }
 
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: #8b9bb9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.score-value {
+  color: #f4f6ff;
+  font-variant-numeric: tabular-nums;
+}
+
 .locked-direction-status {
   display: grid;
   gap: 5px;

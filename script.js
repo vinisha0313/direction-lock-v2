@@ -20,6 +20,8 @@ const lockedDirectionArrow = document.querySelector("#locked-direction-arrow");
 const lockedDirectionWord = document.querySelector("#locked-direction-word");
 const levelLabel = document.querySelector("#level-label");
 const countdownDisplay = document.querySelector("#countdown-display");
+const currentScoreDisplay = document.querySelector("#current-score");
+const highScoreDisplay = document.querySelector("#high-score");
 const completionLevelLabel = document.querySelector("#completion-level-label");
 const completionOverlay = document.querySelector("#completion-overlay");
 const gameOverLevelLabel = document.querySelector("#game-over-level-label");
@@ -31,6 +33,7 @@ const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
 const WALL_INSET = 4;
 const HAZARD_STEP_INTERVAL = 900;
+const HIGH_SCORE_STORAGE_KEY = "direction-lock-high-score";
 const levels = [
   {
     name: "Level 1",
@@ -129,9 +132,40 @@ let gameOver = false;
 let timerRunning = false;
 let timerStartedAt = null;
 let timerSecondsRemaining = currentLevel.timeSeconds;
+let movesUsed = 0;
+let currentScore = 0;
+let highScore = loadHighScore();
 let currentTutorialStep = 0;
 let activeHazards = [];
 let lastHazardMoveAt = null;
+
+highScoreDisplay.textContent = String(highScore);
+
+function loadHighScore() {
+  const storedHighScore = window.localStorage.getItem(HIGH_SCORE_STORAGE_KEY);
+  if (storedHighScore === null) {
+    return 0;
+  }
+
+  const parsedHighScore = Number(storedHighScore);
+  if (!Number.isSafeInteger(parsedHighScore) || parsedHighScore < 0) {
+    console.error(`Ignoring invalid saved high score: ${storedHighScore}`);
+    return 0;
+  }
+
+  return parsedHighScore;
+}
+
+function updateScore() {
+  currentScore = Math.max(0, timerSecondsRemaining * 10 - movesUsed);
+  currentScoreDisplay.textContent = String(currentScore);
+
+  if (currentScore > highScore) {
+    window.localStorage.setItem(HIGH_SCORE_STORAGE_KEY, String(currentScore));
+    highScore = currentScore;
+    highScoreDisplay.textContent = String(highScore);
+  }
+}
 
 function updateDirectionHud(direction) {
   if (!direction) {
@@ -171,6 +205,7 @@ function startLevel(levelIndex) {
   currentLevelIndex = levelIndex;
   currentLevel = levels[currentLevelIndex];
   resetHazards();
+  movesUsed = 0;
   playerCell.column = currentLevel.start.column;
   playerCell.row = currentLevel.start.row;
   lockedDirection = null;
@@ -349,6 +384,7 @@ function resetCountdown() {
   timerStartedAt = performance.now();
   timerRunning = true;
   countdownDisplay.textContent = `${timerSecondsRemaining}s`;
+  updateScore();
 }
 
 function updateCountdown(timestamp) {
@@ -365,6 +401,7 @@ function updateCountdown(timestamp) {
   if (secondsRemaining !== timerSecondsRemaining) {
     timerSecondsRemaining = secondsRemaining;
     countdownDisplay.textContent = `${timerSecondsRemaining}s`;
+    updateScore();
   }
 
   if (secondsRemaining === 0) {
@@ -400,6 +437,7 @@ function startGameLoop() {
 
 function restartLevel() {
   resetHazards();
+  movesUsed = 0;
   playerCell.column = currentLevel.start.column;
   playerCell.row = currentLevel.start.row;
   lockedDirection = null;
@@ -493,8 +531,10 @@ window.addEventListener("keydown", (event) => {
 
   playerCell.column = nextColumn;
   playerCell.row = nextRow;
+  movesUsed += 1;
   lockedDirection = direction;
   updateDirectionHud(lockedDirection);
+  updateScore();
 
   if (playerTouchesHazard()) {
     showGameOver();
