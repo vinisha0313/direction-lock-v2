@@ -80,7 +80,7 @@ const levels = [
     name: "Level 2",
     difficulty: "Medium",
     timeSeconds: 45,
-    start: { column: 2, row: 2 },
+    start: { column: 2, row: 7 },
     goal: { column: 12, row: 10 },
     walls: [
       { column: 5, row: 3 },
