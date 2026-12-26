@@ -10,22 +10,18 @@ const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
 const WALL_INSET = 4;
-const playerCell = { column: 9, row: 7 };
-const level = [
-  { column: 10, row: 7 },
-  { column: 5, row: 4 },
-  { column: 6, row: 4 },
-  { column: 7, row: 4 },
-  { column: 13, row: 4 },
-  { column: 14, row: 4 },
-  { column: 15, row: 4 },
-  { column: 5, row: 10 },
-  { column: 6, row: 10 },
-  { column: 7, row: 10 },
-  { column: 13, row: 10 },
-  { column: 14, row: 10 },
-  { column: 15, row: 10 }
-];
+const level = {
+  start: { column: 2, row: 7 },
+  goal: { column: 8, row: 7 },
+  walls: [
+    { column: 5, row: 7 },
+    { column: 4, row: 5 },
+    { column: 8, row: 9 },
+    { column: 11, row: 4 },
+    { column: 12, row: 4 }
+  ]
+};
+const playerCell = { ...level.start };
 const movementDirections = {
   up: { column: 0, row: -1, arrow: "↑", label: "Up" },
   down: { column: 0, row: 1, arrow: "↓", label: "Down" },
@@ -82,7 +78,7 @@ function drawArena() {
 
   context.stroke();
 
-  for (const wall of level) {
+  for (const wall of level.walls) {
     const wallX = wall.column * CELL_SIZE;
     const wallY = wall.row * CELL_SIZE;
     context.fillStyle = "#273751";
@@ -101,6 +97,22 @@ function drawArena() {
       CELL_SIZE - WALL_INSET * 2 - 1
     );
   }
+
+  const startX = level.start.column * CELL_SIZE;
+  const startY = level.start.row * CELL_SIZE;
+  context.fillStyle = "rgb(119 224 204 / 10%)";
+  context.fillRect(startX + 2, startY + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+
+  const goalX = level.goal.column * CELL_SIZE;
+  const goalY = level.goal.row * CELL_SIZE;
+  context.fillStyle = "rgb(255 200 87 / 12%)";
+  context.fillRect(goalX + 2, goalY + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+  context.strokeStyle = "#ffc857";
+  context.lineWidth = 2;
+  context.strokeRect(goalX + 7, goalY + 7, CELL_SIZE - 14, CELL_SIZE - 14);
+  context.beginPath();
+  context.arc(goalX + CELL_SIZE / 2, goalY + CELL_SIZE / 2, 3, 0, Math.PI * 2);
+  context.fill();
 
   const borderOffset = BORDER_WIDTH / 2;
   context.strokeStyle = "#77e0cc";
@@ -170,7 +182,7 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (level.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+  if (level.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
     return;
   }
 
