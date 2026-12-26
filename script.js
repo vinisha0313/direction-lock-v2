@@ -9,6 +9,7 @@ const tutorialMessage = document.querySelector("#tutorial-message");
 const tutorialNextButton = document.querySelector("#tutorial-next-button");
 const tutorialNextLabel = document.querySelector("#tutorial-next-label");
 const muteButton = document.querySelector("#mute-button");
+const touchControls = document.querySelector("#touch-controls");
 const restartButton = document.querySelector("#restart-button");
 const nextLevelButton = document.querySelector("#next-level-button");
 const levelIntroTitle = document.querySelector("#level-intro-title");
@@ -374,6 +375,7 @@ function startLevel(levelIndex) {
   nextLevelButton.hidden = true;
   playAgainButton.hidden = true;
   finalScoreDetails.hidden = true;
+  touchControls.hidden = false;
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing", "is-locking");
   updateDirectionHud(lockedDirection);
@@ -539,6 +541,7 @@ function showGameOver(message = "Game Over") {
   gameOver = true;
   timerRunning = false;
   completionOverlay.hidden = true;
+  touchControls.hidden = true;
   nextLevelButton.hidden = true;
   restartButton.hidden = true;
   gameOverLevelLabel.textContent = currentLevel.name;
@@ -617,6 +620,7 @@ function restartLevel() {
   nextLevelButton.hidden = true;
   playAgainButton.hidden = true;
   finalScoreDetails.hidden = true;
+  touchControls.hidden = false;
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing", "is-locking");
   updateDirectionHud(lockedDirection);
@@ -656,6 +660,12 @@ tutorialNextButton.addEventListener("click", () => {
 restartButton.addEventListener("click", restartLevel);
 retryButton.addEventListener("click", restartLevel);
 
+for (const button of touchControls.querySelectorAll(".touch-control")) {
+  button.addEventListener("click", () => {
+    attemptMove(button.dataset.direction);
+  });
+}
+
 nextLevelButton.addEventListener("click", () => {
   gameScreen.hidden = true;
   completionOverlay.hidden = true;
@@ -671,24 +681,15 @@ playAgainButton.addEventListener("click", () => {
   showLevelIntro(0);
 });
 
-window.addEventListener("keydown", (event) => {
+function attemptMove(direction, isRepeat = false) {
   if (!gameStarted) {
     return;
-  }
-
-  const direction = movementKeys[event.key.toLowerCase()];
-  if (!direction) {
-    return;
-  }
-
-  if (event.key.startsWith("Arrow")) {
-    event.preventDefault();
   }
 
   const now = performance.now();
   updateCountdown(now);
 
-  if (event.repeat || gameCompleted || gameOver) {
+  if (isRepeat || gameCompleted || gameOver) {
     return;
   }
 
@@ -748,6 +749,24 @@ window.addEventListener("keydown", (event) => {
       finalHighScoreDisplay.textContent = String(highScore);
     }
     completionOverlay.hidden = false;
+    touchControls.hidden = true;
     playSound("win");
   }
+}
+
+window.addEventListener("keydown", (event) => {
+  if (!gameStarted) {
+    return;
+  }
+
+  const direction = movementKeys[event.key.toLowerCase()];
+  if (!direction) {
+    return;
+  }
+
+  if (event.key.startsWith("Arrow")) {
+    event.preventDefault();
+  }
+
+  attemptMove(direction, event.repeat);
 });

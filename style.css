@@ -14,8 +14,8 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   display: grid;
   place-items: center;
@@ -26,12 +26,14 @@ body {
 }
 
 .arcade {
+  --arcade-gutter: clamp(12px, 3vw, 24px);
   width: min(100%, 960px);
-  padding: 24px;
+  padding: var(--arcade-gutter);
 }
 
 .title-screen {
   min-height: min(680px, calc(100vh - 48px));
+  min-height: min(680px, calc(100dvh - var(--arcade-gutter) - var(--arcade-gutter)));
   display: grid;
   place-items: center;
   border: 1px solid rgb(137 159 207 / 17%);
@@ -375,12 +377,212 @@ canvas {
   display: block;
   width: min(100vw, calc(100vh * 4 / 3));
   height: min(100vh, calc(100vw * 3 / 4));
+  width: min(100vw, calc(100dvh * 4 / 3));
+  height: min(100dvh, calc(100vw * 3 / 4));
   background: #0d1323;
   box-shadow: inset 0 0 0 1px rgb(137 159 207 / 24%), 0 28px 90px rgb(0 0 0 / 38%);
 }
 
 @media (max-height: 560px) {
+  .arcade {
+    --arcade-gutter: 12px;
+  }
+
   .title-screen {
-    min-height: 500px;
+    min-height: min(680px, calc(100vh - 24px));
+    min-height: min(680px, calc(100dvh - 24px));
+  }
+
+  .title-card {
+    padding: 16px;
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 9vh, 52px);
+  }
+
+  .description {
+    margin: 12px 0 18px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .level-details {
+    gap: 6px;
+    margin: 14px auto 18px;
+  }
+
+  .level-details p {
+    padding: 8px 12px;
+  }
+
+  .tutorial-screen h2 {
+    font-size: clamp(26px, 8vh, 42px);
+  }
+
+  .tutorial-screen .description {
+    min-height: 0;
+  }
+
+  .start-button {
+    padding: 12px 18px;
+  }
+}
+
+@media (max-height: 400px) {
+  .title-card {
+    padding: 12px;
+  }
+
+  .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 8vh, 36px);
+  }
+
+  .tutorial-screen h2 {
+    font-size: clamp(24px, 7vh, 34px);
+  }
+
+  .description {
+    margin: 8px 0 12px;
+  }
+
+  .level-details {
+    gap: 4px;
+    margin: 8px auto 10px;
+  }
+
+  .level-details p {
+    padding: 6px 10px;
+  }
+
+  .start-button {
+    padding: 10px 16px;
+  }
+}
+
+.touch-controls {
+  display: none;
+}
+
+.touch-controls[hidden] {
+  display: none;
+}
+
+.touch-control {
+  min-width: 48px;
+  min-height: 48px;
+  border: 1px solid rgb(137 159 207 / 48%);
+  border-radius: 12px;
+  background: rgb(9 13 24 / 90%);
+  color: #77e0cc;
+  cursor: pointer;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 750;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-control:active {
+  border-color: #77e0cc;
+  background: #193530;
+  transform: scale(0.94);
+}
+
+.touch-control:focus-visible {
+  outline: 3px solid #f4f6ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .touch-controls {
+    display: grid;
+    position: fixed;
+    z-index: 4;
+    left: 50%;
+    bottom: 12px;
+    grid-template: repeat(3, 48px) / repeat(3, 48px);
+    gap: 6px;
+    transform: translateX(-50%);
+  }
+
+  .touch-control[data-direction="up"] {
+    grid-area: 1 / 2;
+  }
+
+  .touch-control[data-direction="left"] {
+    grid-area: 2 / 1;
+  }
+
+  .touch-control[data-direction="down"] {
+    grid-area: 3 / 2;
+  }
+
+  .touch-control[data-direction="right"] {
+    grid-area: 2 / 3;
+  }
+
+  .game-screen {
+    padding-bottom: 180px;
+  }
+
+  canvas {
+    width: min(100vw, calc((100vh - 180px) * 4 / 3));
+    height: min(calc(100vh - 180px), calc(100vw * 3 / 4));
+    width: min(100vw, calc((100dvh - 180px) * 4 / 3));
+    height: min(calc(100dvh - 180px), calc(100vw * 3 / 4));
+  }
+}
+
+@media (max-width: 700px) and (orientation: landscape),
+  (pointer: coarse) and (orientation: landscape) {
+  .game-screen {
+    padding-bottom: 0;
+  }
+
+  .touch-controls {
+    top: 50%;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-50%);
+  }
+
+  canvas {
+    width: min(calc(100vw - 180px), calc(100vh * 4 / 3));
+    height: min(calc((100vw - 180px) * 3 / 4), 100vh);
+    width: min(calc(100vw - 180px), calc(100dvh * 4 / 3));
+    height: min(calc((100vw - 180px) * 3 / 4), 100dvh);
+    transform: translateX(-90px);
+  }
+}
+
+@media (max-height: 400px) {
+  .game-screen .mute-button {
+    top: 16px;
+    right: 104px;
+  }
+}
+
+@media (max-height: 300px) {
+  .game-screen .touch-controls {
+    top: auto;
+    bottom: 12px;
+    transform: none;
+  }
+}
+
+@media (min-height: 354px) and (max-height: 400px) and (orientation: landscape) {
+  .game-screen .mute-button {
+    top: 60px;
+    right: 12px;
   }
 }
