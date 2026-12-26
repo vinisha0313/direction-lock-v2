@@ -193,6 +193,10 @@ h1 span {
   letter-spacing: -0.04em;
 }
 
+.completion-next-button {
+  margin-top: 22px;
+}
+
 .direction-hud {
   position: fixed;
   top: 16px;

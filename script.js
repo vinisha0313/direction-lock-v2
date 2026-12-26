@@ -9,28 +9,63 @@ const tutorialMessage = document.querySelector("#tutorial-message");
 const tutorialNextButton = document.querySelector("#tutorial-next-button");
 const tutorialNextLabel = document.querySelector("#tutorial-next-label");
 const restartButton = document.querySelector("#restart-button");
+const nextLevelButton = document.querySelector("#next-level-button");
+const levelIntroTitle = document.querySelector("#level-intro-title");
+const levelIntroDifficulty = document.querySelector("#level-intro-difficulty");
+const levelIntroTime = document.querySelector("#level-intro-time");
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 const directionHud = document.querySelector("#direction-hud");
 const lockedDirectionArrow = document.querySelector("#locked-direction-arrow");
 const lockedDirectionWord = document.querySelector("#locked-direction-word");
+const levelLabel = document.querySelector("#level-label");
+const completionLevelLabel = document.querySelector("#completion-level-label");
 const completionOverlay = document.querySelector("#completion-overlay");
 const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
 const WALL_INSET = 4;
-const level = {
-  start: { column: 2, row: 7 },
-  goal: { column: 8, row: 7 },
-  walls: [
-    { column: 5, row: 7 },
-    { column: 4, row: 5 },
-    { column: 8, row: 9 },
-    { column: 11, row: 4 },
-    { column: 12, row: 4 }
-  ]
-};
-const playerCell = { ...level.start };
+const levels = [
+  {
+    name: "Level 1",
+    difficulty: "Easy",
+    time: "60s",
+    start: { column: 2, row: 7 },
+    goal: { column: 8, row: 7 },
+    walls: [
+      { column: 5, row: 7 },
+      { column: 4, row: 5 },
+      { column: 8, row: 9 },
+      { column: 11, row: 4 },
+      { column: 12, row: 4 }
+    ]
+  },
+  {
+    name: "Level 2",
+    difficulty: "Medium",
+    time: "45s",
+    start: { column: 2, row: 2 },
+    goal: { column: 12, row: 10 },
+    walls: [
+      { column: 5, row: 3 },
+      { column: 5, row: 4 },
+      { column: 5, row: 5 },
+      { column: 5, row: 6 },
+      { column: 7, row: 6 },
+      { column: 8, row: 6 },
+      { column: 9, row: 6 },
+      { column: 9, row: 8 },
+      { column: 9, row: 9 },
+      { column: 4, row: 8 },
+      { column: 5, row: 8 },
+      { column: 6, row: 8 }
+    ]
+  }
+];
+let currentLevelIndex = 0;
+let currentLevel = levels[currentLevelIndex];
+let pendingLevelIndex = currentLevelIndex;
+const playerCell = { ...currentLevel.start };
 const movementDirections = {
   up: { column: 0, row: -1, arrow: "↑", label: "Up" },
   down: { column: 0, row: 1, arrow: "↓", label: "Down" },
@@ -83,6 +118,34 @@ function showTutorialStep() {
     : "Next";
 }
 
+function showLevelIntro(levelIndex) {
+  pendingLevelIndex = levelIndex;
+  const pendingLevel = levels[levelIndex];
+  levelIntroTitle.textContent = pendingLevel.name;
+  levelIntroDifficulty.textContent = pendingLevel.difficulty;
+  levelIntroTime.textContent = pendingLevel.time;
+  levelIntroScreen.hidden = false;
+}
+
+function startLevel(levelIndex) {
+  currentLevelIndex = levelIndex;
+  currentLevel = levels[currentLevelIndex];
+  playerCell.column = currentLevel.start.column;
+  playerCell.row = currentLevel.start.row;
+  lockedDirection = null;
+  gameCompleted = false;
+  completionOverlay.hidden = true;
+  nextLevelButton.hidden = true;
+  updateDirectionHud(lockedDirection);
+  levelLabel.textContent = currentLevel.name;
+  canvas.setAttribute("aria-label", `${currentLevel.name} arena with player and goal`);
+  levelIntroScreen.hidden = true;
+  tutorialScreen.hidden = true;
+  gameScreen.hidden = false;
+  gameStarted = true;
+  startGameLoop();
+}
+
 function drawArena() {
   context.fillStyle = "#0d1323";
   context.fillRect(0, 0, canvas.width, canvas.height);
@@ -103,7 +166,7 @@ function drawArena() {
 
   context.stroke();
 
-  for (const wall of level.walls) {
+  for (const wall of currentLevel.walls) {
     const wallX = wall.column * CELL_SIZE;
     const wallY = wall.row * CELL_SIZE;
     context.fillStyle = "#273751";
@@ -123,13 +186,13 @@ function drawArena() {
     );
   }
 
-  const startX = level.start.column * CELL_SIZE;
-  const startY = level.start.row * CELL_SIZE;
+  const startX = currentLevel.start.column * CELL_SIZE;
+  const startY = currentLevel.start.row * CELL_SIZE;
   context.fillStyle = "rgb(119 224 204 / 10%)";
   context.fillRect(startX + 2, startY + 2, CELL_SIZE - 4, CELL_SIZE - 4);
 
-  const goalX = level.goal.column * CELL_SIZE;
-  const goalY = level.goal.row * CELL_SIZE;
+  const goalX = currentLevel.goal.column * CELL_SIZE;
+  const goalY = currentLevel.goal.row * CELL_SIZE;
   context.save();
   context.shadowColor = "#ffc857";
   context.shadowBlur = 18;
@@ -183,11 +246,12 @@ function startGameLoop() {
 }
 
 function restartLevel() {
-  playerCell.column = level.start.column;
-  playerCell.row = level.start.row;
+  playerCell.column = currentLevel.start.column;
+  playerCell.row = currentLevel.start.row;
   lockedDirection = null;
   gameCompleted = false;
   completionOverlay.hidden = true;
+  nextLevelButton.hidden = true;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud(lockedDirection);
   startGameLoop();
@@ -195,14 +259,19 @@ function restartLevel() {
 
 startButton.addEventListener("click", () => {
   titleScreen.hidden = true;
-  levelIntroScreen.hidden = false;
+  showLevelIntro(0);
 });
 
 levelStartButton.addEventListener("click", () => {
   levelIntroScreen.hidden = true;
-  tutorialScreen.hidden = false;
-  currentTutorialStep = 0;
-  showTutorialStep();
+  if (pendingLevelIndex === 0) {
+    tutorialScreen.hidden = false;
+    currentTutorialStep = 0;
+    showTutorialStep();
+    return;
+  }
+
+  startLevel(pendingLevelIndex);
 });
 
 tutorialNextButton.addEventListener("click", () => {
@@ -213,12 +282,16 @@ tutorialNextButton.addEventListener("click", () => {
   }
 
   tutorialScreen.hidden = true;
-  gameScreen.hidden = false;
-  gameStarted = true;
-  startGameLoop();
+  startLevel(pendingLevelIndex);
 });
 
 restartButton.addEventListener("click", restartLevel);
+
+nextLevelButton.addEventListener("click", () => {
+  gameScreen.hidden = true;
+  completionOverlay.hidden = true;
+  showLevelIntro(1);
+});
 
 window.addEventListener("keydown", (event) => {
   if (!gameStarted) {
@@ -253,7 +326,7 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (level.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+  if (currentLevel.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
     return;
   }
 
@@ -262,8 +335,10 @@ window.addEventListener("keydown", (event) => {
   lockedDirection = direction;
   updateDirectionHud(lockedDirection);
 
-  if (nextColumn === level.goal.column && nextRow === level.goal.row) {
+  if (nextColumn === currentLevel.goal.column && nextRow === currentLevel.goal.row) {
     gameCompleted = true;
+    completionLevelLabel.textContent = currentLevel.name;
+    nextLevelButton.hidden = currentLevelIndex !== 0;
     completionOverlay.hidden = false;
   }
 });

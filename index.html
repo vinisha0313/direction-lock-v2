@@ -26,8 +26,8 @@
         <p class="eyebrow">Get ready</p>
         <h1 id="level-intro-title">Level 1</h1>
         <div class="level-details">
-          <p><span>Difficulty:</span><strong>Easy</strong></p>
-          <p><span>Time:</span><strong>60s</strong></p>
+          <p><span>Difficulty:</span><strong id="level-intro-difficulty">Easy</strong></p>
+          <p><span>Time:</span><strong id="level-intro-time">60s</strong></p>
         </div>
         <button class="start-button" id="level-start-button" type="button">
           Start <span aria-hidden="true">→</span>
@@ -48,14 +48,14 @@
 
     <section class="game-screen" id="game-screen" aria-label="Game" hidden>
       <div class="direction-hud" id="direction-hud" aria-live="polite" aria-atomic="true">
-        <span class="level-label">Level 1</span>
+        <span class="level-label" id="level-label">Level 1</span>
         <span class="direction-hud-label">Locked direction</span>
         <span class="direction-hud-value">
           <span class="direction-hud-arrow" id="locked-direction-arrow" aria-hidden="true">—</span>
           <span id="locked-direction-word">None</span>
         </span>
       </div>
-      <button class="restart-button" id="restart-button" type="button" aria-label="Restart Level 1">
+      <button class="restart-button" id="restart-button" type="button" aria-label="Restart current level">
         Restart
       </button>
       <canvas id="game-canvas" width="800" height="600" aria-label="Level 1 arena with player and goal">
@@ -63,8 +63,11 @@
       </canvas>
       <div class="completion-overlay" id="completion-overlay" role="status" aria-live="polite" hidden>
         <div class="completion-card">
-          <p>Level 1</p>
+          <p id="completion-level-label">Level 1</p>
           <h2>Level Complete</h2>
+          <button class="start-button completion-next-button" id="next-level-button" type="button" hidden>
+            Next Level <span aria-hidden="true">→</span>
+          </button>
         </div>
       </div>
     </section>
