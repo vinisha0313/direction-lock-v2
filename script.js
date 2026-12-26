@@ -21,6 +21,9 @@ const lockedDirectionWord = document.querySelector("#locked-direction-word");
 const levelLabel = document.querySelector("#level-label");
 const completionLevelLabel = document.querySelector("#completion-level-label");
 const completionOverlay = document.querySelector("#completion-overlay");
+const gameOverLevelLabel = document.querySelector("#game-over-level-label");
+const gameOverOverlay = document.querySelector("#game-over-overlay");
+const retryButton = document.querySelector("#retry-button");
 const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
@@ -120,6 +123,7 @@ let lockedDirection = null;
 let gameStarted = false;
 let gameLoopRunning = false;
 let gameCompleted = false;
+let gameOver = false;
 let currentTutorialStep = 0;
 let activeHazards = [];
 let lastHazardMoveAt = null;
@@ -166,8 +170,11 @@ function startLevel(levelIndex) {
   playerCell.row = currentLevel.start.row;
   lockedDirection = null;
   gameCompleted = false;
+  gameOver = false;
   completionOverlay.hidden = true;
+  gameOverOverlay.hidden = true;
   nextLevelButton.hidden = true;
+  restartButton.hidden = false;
   updateDirectionHud(lockedDirection);
   levelLabel.textContent = currentLevel.name;
   const arenaContents = currentLevel.hazards.length > 0
@@ -298,6 +305,10 @@ function updateHazards(timestamp) {
     }
     hazard.pathIndex = nextIndex;
   }
+
+  if (playerTouchesHazard()) {
+    showGameOver();
+  }
 }
 
 function resetHazards() {
@@ -309,13 +320,29 @@ function resetHazards() {
   lastHazardMoveAt = null;
 }
 
+function playerTouchesHazard() {
+  return activeHazards.some((hazard) => {
+    const cell = hazard.path[hazard.pathIndex];
+    return cell.column === playerCell.column && cell.row === playerCell.row;
+  });
+}
+
+function showGameOver() {
+  gameOver = true;
+  completionOverlay.hidden = true;
+  nextLevelButton.hidden = true;
+  restartButton.hidden = true;
+  gameOverLevelLabel.textContent = currentLevel.name;
+  gameOverOverlay.hidden = false;
+}
+
 function gameLoop(timestamp) {
-  if (!gameCompleted) {
+  if (!gameCompleted && !gameOver) {
     updateHazards(timestamp);
   }
 
   drawArena();
-  if (gameCompleted) {
+  if (gameCompleted || gameOver) {
     gameLoopRunning = false;
     return;
   }
@@ -338,8 +365,11 @@ function restartLevel() {
   playerCell.row = currentLevel.start.row;
   lockedDirection = null;
   gameCompleted = false;
+  gameOver = false;
   completionOverlay.hidden = true;
+  gameOverOverlay.hidden = true;
   nextLevelButton.hidden = true;
+  restartButton.hidden = false;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud(lockedDirection);
   startGameLoop();
@@ -374,6 +404,7 @@ tutorialNextButton.addEventListener("click", () => {
 });
 
 restartButton.addEventListener("click", restartLevel);
+retryButton.addEventListener("click", restartLevel);
 
 nextLevelButton.addEventListener("click", () => {
   gameScreen.hidden = true;
@@ -395,7 +426,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  if (event.repeat || gameCompleted) {
+  if (event.repeat || gameCompleted || gameOver) {
     return;
   }
 
@@ -422,6 +453,11 @@ window.addEventListener("keydown", (event) => {
   playerCell.row = nextRow;
   lockedDirection = direction;
   updateDirectionHud(lockedDirection);
+
+  if (playerTouchesHazard()) {
+    showGameOver();
+    return;
+  }
 
   if (nextColumn === currentLevel.goal.column && nextRow === currentLevel.goal.row) {
     gameCompleted = true;

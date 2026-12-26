@@ -197,6 +197,26 @@ h1 span {
   margin-top: 22px;
 }
 
+.game-over-card {
+  border-color: rgb(255 70 85 / 60%);
+  box-shadow: 0 0 42px rgb(255 70 85 / 24%), 0 24px 60px rgb(0 0 0 / 42%);
+}
+
+.game-over-card p {
+  color: #ff6570;
+}
+
+.game-over-card .start-button {
+  margin-top: 22px;
+  background: #ff6570;
+  color: #1a080b;
+}
+
+.game-over-card .start-button:hover {
+  background: #ff818a;
+  box-shadow: 0 8px 28px rgb(255 70 85 / 24%);
+}
+
 .direction-hud {
   position: fixed;
   top: 16px;
