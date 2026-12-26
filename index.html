@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Direction Lock</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="arcade">
+    <section class="title-screen" id="title-screen" aria-labelledby="game-title">
+      <div class="title-card">
+        <p class="eyebrow">A minimal arcade challenge</p>
+        <h1 id="game-title">Direction <span>Lock</span></h1>
+        <p class="description">Your movement direction locks after each action.</p>
+        <button class="start-button" id="start-button" type="button">
+          Start Game <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="game-screen" id="game-screen" aria-label="Game" hidden>
+      <canvas id="game-canvas" width="800" height="600" aria-label="Empty game area">
+        Your browser does not support HTML5 Canvas.
+      </canvas>
+    </section>
+  </main>
+</body>
+</html>
