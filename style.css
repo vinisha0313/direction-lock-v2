@@ -81,6 +81,41 @@ h1 span {
   line-height: 1.6;
 }
 
+.level-details {
+  display: grid;
+  gap: 8px;
+  max-width: 300px;
+  margin: 26px auto 34px;
+}
+
+.level-details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid rgb(137 159 207 / 17%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 3%);
+  color: #aab4ca;
+  font-size: 14px;
+}
+
+.level-details strong {
+  color: #f4f6ff;
+}
+
+.tutorial-screen h2 {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 48px);
+  letter-spacing: -0.05em;
+}
+
+.tutorial-screen .description {
+  max-width: 460px;
+  min-height: 58px;
+}
+
 .start-button {
   min-width: 184px;
   padding: 15px 21px;
@@ -95,7 +130,7 @@ h1 span {
   transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.start-button span {
+.start-button > span[aria-hidden="true"] {
   margin-left: 10px;
 }
 

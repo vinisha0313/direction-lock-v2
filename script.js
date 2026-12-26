@@ -1,6 +1,13 @@
 const titleScreen = document.querySelector("#title-screen");
+const levelIntroScreen = document.querySelector("#level-intro-screen");
+const tutorialScreen = document.querySelector("#tutorial-screen");
 const gameScreen = document.querySelector("#game-screen");
 const startButton = document.querySelector("#start-button");
+const levelStartButton = document.querySelector("#level-start-button");
+const tutorialStepCount = document.querySelector("#tutorial-step-count");
+const tutorialMessage = document.querySelector("#tutorial-message");
+const tutorialNextButton = document.querySelector("#tutorial-next-button");
+const tutorialNextLabel = document.querySelector("#tutorial-next-label");
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 const directionHud = document.querySelector("#direction-hud");
@@ -39,9 +46,15 @@ const movementKeys = {
   a: "left",
   d: "right"
 };
+const tutorialSteps = [
+  "Move one cell with an arrow key or WASD.",
+  "After a successful move, that direction locks for your next move.",
+  "Choose a different direction to continue. Blocked moves don't change the lock."
+];
 let lockedDirection = null;
 let gameLoopStarted = false;
 let gameCompleted = false;
+let currentTutorialStep = 0;
 
 function updateDirectionHud(direction) {
   if (!direction) {
@@ -58,6 +71,14 @@ function flashDirectionHud() {
   directionHud.classList.remove("is-flashing");
   void directionHud.offsetWidth;
   directionHud.classList.add("is-flashing");
+}
+
+function showTutorialStep() {
+  tutorialStepCount.textContent = `Step ${currentTutorialStep + 1} of ${tutorialSteps.length}`;
+  tutorialMessage.textContent = tutorialSteps[currentTutorialStep];
+  tutorialNextLabel.textContent = currentTutorialStep === tutorialSteps.length - 1
+    ? "Start Level"
+    : "Next";
 }
 
 function drawArena() {
@@ -149,8 +170,25 @@ function gameLoop() {
 
 startButton.addEventListener("click", () => {
   titleScreen.hidden = true;
-  gameScreen.hidden = false;
+  levelIntroScreen.hidden = false;
+});
 
+levelStartButton.addEventListener("click", () => {
+  levelIntroScreen.hidden = true;
+  tutorialScreen.hidden = false;
+  currentTutorialStep = 0;
+  showTutorialStep();
+});
+
+tutorialNextButton.addEventListener("click", () => {
+  if (currentTutorialStep < tutorialSteps.length - 1) {
+    currentTutorialStep += 1;
+    showTutorialStep();
+    return;
+  }
+
+  tutorialScreen.hidden = true;
+  gameScreen.hidden = false;
   if (!gameLoopStarted) {
     gameLoopStarted = true;
     window.requestAnimationFrame(gameLoop);
