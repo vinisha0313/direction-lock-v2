@@ -3,6 +3,9 @@ const gameScreen = document.querySelector("#game-screen");
 const startButton = document.querySelector("#start-button");
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
+const directionHud = document.querySelector("#direction-hud");
+const lockedDirectionArrow = document.querySelector("#locked-direction-arrow");
+const lockedDirectionWord = document.querySelector("#locked-direction-word");
 const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
@@ -24,10 +27,10 @@ const level = [
   { column: 15, row: 10 }
 ];
 const movementDirections = {
-  up: { column: 0, row: -1 },
-  down: { column: 0, row: 1 },
-  left: { column: -1, row: 0 },
-  right: { column: 1, row: 0 }
+  up: { column: 0, row: -1, arrow: "↑", label: "Up" },
+  down: { column: 0, row: 1, arrow: "↓", label: "Down" },
+  left: { column: -1, row: 0, arrow: "←", label: "Left" },
+  right: { column: 1, row: 0, arrow: "→", label: "Right" }
 };
 const movementKeys = {
   arrowup: "up",
@@ -41,6 +44,23 @@ const movementKeys = {
 };
 let lockedDirection = null;
 let gameLoopStarted = false;
+
+function updateDirectionHud(direction) {
+  if (!direction) {
+    lockedDirectionArrow.textContent = "—";
+    lockedDirectionWord.textContent = "None";
+    return;
+  }
+
+  lockedDirectionArrow.textContent = movementDirections[direction].arrow;
+  lockedDirectionWord.textContent = movementDirections[direction].label;
+}
+
+function flashDirectionHud() {
+  directionHud.classList.remove("is-flashing");
+  void directionHud.offsetWidth;
+  directionHud.classList.add("is-flashing");
+}
 
 function drawArena() {
   context.fillStyle = "#0d1323";
@@ -136,6 +156,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (direction === lockedDirection) {
+    flashDirectionHud();
     return;
   }
 
@@ -156,4 +177,5 @@ window.addEventListener("keydown", (event) => {
   playerCell.column = nextColumn;
   playerCell.row = nextRow;
   lockedDirection = direction;
+  updateDirectionHud(lockedDirection);
 });

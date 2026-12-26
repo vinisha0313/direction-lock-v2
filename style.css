@@ -121,6 +121,58 @@ h1 span {
   display: none;
 }
 
+.direction-hud {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  display: grid;
+  gap: 5px;
+  min-width: 152px;
+  padding: 10px 14px;
+  border: 1px solid rgb(137 159 207 / 30%);
+  border-radius: 10px;
+  background: rgb(9 13 24 / 94%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+  pointer-events: none;
+}
+
+.direction-hud-label {
+  color: #8b9bb9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.direction-hud-value {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #f4f6ff;
+  font-size: 14px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.direction-hud-arrow {
+  color: #77e0cc;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.direction-hud.is-flashing {
+  animation: locked-direction-flash 300ms ease-out;
+}
+
+@keyframes locked-direction-flash {
+  35% {
+    border-color: #77e0cc;
+    background: #193530;
+    box-shadow: 0 0 24px rgb(119 224 204 / 48%);
+  }
+}
+
 canvas {
   display: block;
   width: min(100vw, calc(100vh * 4 / 3));
