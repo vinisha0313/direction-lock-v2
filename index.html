@@ -60,11 +60,11 @@
           <span>Time</span>
           <span class="timer-value" id="countdown-display" role="timer" aria-label="Time remaining">60s</span>
         </span>
-        <span class="score-row">
+        <span class="score-row current-score-row">
           <span>Score</span>
           <span class="score-value" id="current-score">0</span>
         </span>
-        <span class="score-row">
+        <span class="score-row high-score-row">
           <span>High Score</span>
           <span class="score-value" id="high-score">0</span>
         </span>
@@ -82,27 +82,27 @@
       <button class="mute-button" id="mute-button" type="button" aria-pressed="false">
         Sound On
       </button>
+      <canvas id="game-canvas" width="800" height="600" aria-label="Level 1 arena with player and goal">
+        Your browser does not support HTML5 Canvas.
+      </canvas>
       <div class="touch-controls" id="touch-controls" role="group" aria-label="Movement controls" hidden>
         <button class="touch-control" type="button" data-direction="up" aria-label="Move up">
           <span class="touch-control-arrow" aria-hidden="true">↑</span>
           <span class="touch-control-label">Up</span>
         </button>
-        <button class="touch-control" type="button" data-direction="left" aria-label="Move left">
-          <span class="touch-control-arrow" aria-hidden="true">←</span>
-          <span class="touch-control-label">Left</span>
-        </button>
         <button class="touch-control" type="button" data-direction="down" aria-label="Move down">
           <span class="touch-control-arrow" aria-hidden="true">↓</span>
           <span class="touch-control-label">Down</span>
+        </button>
+        <button class="touch-control" type="button" data-direction="left" aria-label="Move left">
+          <span class="touch-control-arrow" aria-hidden="true">←</span>
+          <span class="touch-control-label">Left</span>
         </button>
         <button class="touch-control" type="button" data-direction="right" aria-label="Move right">
           <span class="touch-control-arrow" aria-hidden="true">→</span>
           <span class="touch-control-label">Right</span>
         </button>
       </div>
-      <canvas id="game-canvas" width="800" height="600" aria-label="Level 1 arena with player and goal">
-        Your browser does not support HTML5 Canvas.
-      </canvas>
       <div class="completion-overlay" id="completion-overlay" role="status" aria-live="polite" hidden>
         <div class="completion-card">
           <p id="completion-level-label">Level 1</p>
