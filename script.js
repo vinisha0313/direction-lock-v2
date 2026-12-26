@@ -41,7 +41,8 @@ const PLAYER_SIZE = 24;
 const WALL_INSET = 4;
 const HAZARD_STEP_INTERVAL = 900;
 const PLAYER_MOVE_DURATION = 160;
-const HIGH_SCORE_STORAGE_KEY = "direction-lock-high-score";
+// The old key could contain scores saved before a game was completed.
+const HIGH_SCORE_STORAGE_KEY = "direction-lock-completed-high-score";
 const AUDIO_CUES = {
   move: [
     { frequency: 520, delay: 0, duration: 0.07, waveform: "sine" }
@@ -291,11 +292,13 @@ function loadHighScore() {
   return parsedHighScore;
 }
 
-// Keep the live score and persisted high score in sync.
+// Update the live score without treating it as a completed-game record.
 function updateScore() {
   currentScore = Math.max(0, timerSecondsRemaining * 10 - movesUsed);
   currentScoreDisplay.textContent = String(currentScore);
+}
 
+function saveHighScoreIfBeaten() {
   if (currentScore > highScore) {
     window.localStorage.setItem(HIGH_SCORE_STORAGE_KEY, String(currentScore));
     highScore = currentScore;
@@ -754,6 +757,7 @@ function attemptMove(direction, isRepeat = false) {
     nextLevelButton.hidden = isFinalLevel;
     playAgainButton.hidden = !isFinalLevel;
     if (isFinalLevel) {
+      saveHighScoreIfBeaten();
       finalScoreDisplay.textContent = String(currentScore);
       finalHighScoreDisplay.textContent = String(highScore);
     }
