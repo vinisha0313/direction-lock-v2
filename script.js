@@ -6,7 +6,23 @@ const context = canvas.getContext("2d");
 const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
+const WALL_INSET = 4;
 const playerCell = { column: 9, row: 7 };
+const level = [
+  { column: 10, row: 7 },
+  { column: 5, row: 4 },
+  { column: 6, row: 4 },
+  { column: 7, row: 4 },
+  { column: 13, row: 4 },
+  { column: 14, row: 4 },
+  { column: 15, row: 4 },
+  { column: 5, row: 10 },
+  { column: 6, row: 10 },
+  { column: 7, row: 10 },
+  { column: 13, row: 10 },
+  { column: 14, row: 10 },
+  { column: 15, row: 10 }
+];
 const movementKeys = {
   arrowup: { column: 0, row: -1 },
   arrowdown: { column: 0, row: 1 },
@@ -38,6 +54,26 @@ function drawArena() {
   }
 
   context.stroke();
+
+  for (const wall of level) {
+    const wallX = wall.column * CELL_SIZE;
+    const wallY = wall.row * CELL_SIZE;
+    context.fillStyle = "#273751";
+    context.fillRect(
+      wallX + WALL_INSET,
+      wallY + WALL_INSET,
+      CELL_SIZE - WALL_INSET * 2,
+      CELL_SIZE - WALL_INSET * 2
+    );
+    context.strokeStyle = "#526581";
+    context.lineWidth = 1;
+    context.strokeRect(
+      wallX + WALL_INSET + 0.5,
+      wallY + WALL_INSET + 0.5,
+      CELL_SIZE - WALL_INSET * 2 - 1,
+      CELL_SIZE - WALL_INSET * 2 - 1
+    );
+  }
 
   const borderOffset = BORDER_WIDTH / 2;
   context.strokeStyle = "#77e0cc";
@@ -98,6 +134,10 @@ window.addEventListener("keydown", (event) => {
   const rowCount = canvas.height / CELL_SIZE;
 
   if (nextColumn < 0 || nextColumn >= columnCount || nextRow < 0 || nextRow >= rowCount) {
+    return;
+  }
+
+  if (level.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
     return;
   }
 
