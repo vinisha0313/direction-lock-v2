@@ -121,6 +121,43 @@ h1 span {
   display: none;
 }
 
+.completion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: rgb(6 9 16 / 58%);
+}
+
+.completion-overlay[hidden] {
+  display: none;
+}
+
+.completion-card {
+  padding: 28px 38px;
+  border: 1px solid rgb(119 224 204 / 55%);
+  border-radius: 14px;
+  background: #101a2a;
+  box-shadow: 0 0 42px rgb(119 224 204 / 20%), 0 24px 60px rgb(0 0 0 / 42%);
+  text-align: center;
+}
+
+.completion-card p {
+  margin: 0 0 8px;
+  color: #77e0cc;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.completion-card h2 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 42px);
+  letter-spacing: -0.04em;
+}
+
 .direction-hud {
   position: fixed;
   top: 16px;

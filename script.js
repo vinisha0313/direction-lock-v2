@@ -6,6 +6,7 @@ const context = canvas.getContext("2d");
 const directionHud = document.querySelector("#direction-hud");
 const lockedDirectionArrow = document.querySelector("#locked-direction-arrow");
 const lockedDirectionWord = document.querySelector("#locked-direction-word");
+const completionOverlay = document.querySelector("#completion-overlay");
 const CELL_SIZE = 40;
 const BORDER_WIDTH = 4;
 const PLAYER_SIZE = 24;
@@ -40,6 +41,7 @@ const movementKeys = {
 };
 let lockedDirection = null;
 let gameLoopStarted = false;
+let gameCompleted = false;
 
 function updateDirectionHud(direction) {
   if (!direction) {
@@ -105,6 +107,9 @@ function drawArena() {
 
   const goalX = level.goal.column * CELL_SIZE;
   const goalY = level.goal.row * CELL_SIZE;
+  context.save();
+  context.shadowColor = "#ffc857";
+  context.shadowBlur = 18;
   context.fillStyle = "rgb(255 200 87 / 12%)";
   context.fillRect(goalX + 2, goalY + 2, CELL_SIZE - 4, CELL_SIZE - 4);
   context.strokeStyle = "#ffc857";
@@ -113,6 +118,7 @@ function drawArena() {
   context.beginPath();
   context.arc(goalX + CELL_SIZE / 2, goalY + CELL_SIZE / 2, 3, 0, Math.PI * 2);
   context.fill();
+  context.restore();
 
   const borderOffset = BORDER_WIDTH / 2;
   context.strokeStyle = "#77e0cc";
@@ -136,7 +142,9 @@ function drawArena() {
 
 function gameLoop() {
   drawArena();
-  window.requestAnimationFrame(gameLoop);
+  if (!gameCompleted) {
+    window.requestAnimationFrame(gameLoop);
+  }
 }
 
 startButton.addEventListener("click", () => {
@@ -163,7 +171,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  if (event.repeat) {
+  if (event.repeat || gameCompleted) {
     return;
   }
 
@@ -190,4 +198,9 @@ window.addEventListener("keydown", (event) => {
   playerCell.row = nextRow;
   lockedDirection = direction;
   updateDirectionHud(lockedDirection);
+
+  if (nextColumn === level.goal.column && nextRow === level.goal.row) {
+    gameCompleted = true;
+    completionOverlay.hidden = false;
+  }
 });
